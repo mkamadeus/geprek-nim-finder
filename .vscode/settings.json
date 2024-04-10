@@ -1,7 +1,7 @@
 {
   "i18n-ally.localesPaths": ["locales"],
   "i18n-ally.keystyle": "nested",
-  
+
   "[vue]": {
     "editor.defaultFormatter": "dbaeumer.vscode-eslint",
     "editor.formatOnSave": true,
@@ -18,7 +18,8 @@
   },
 
   "files.exclude": {
-    ".nuxt/": true,
-    "dist/": true,
-  }
+    "dist/": true
+  },
+
+  "eslint.experimental.useFlatConfig": true
 }

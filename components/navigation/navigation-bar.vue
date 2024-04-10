@@ -8,16 +8,16 @@ const route = useRoute()
 const navigations = [
   {
     path: '/',
-    icon: 'i-carbon-home'
+    icon: 'i-carbon-home',
   },
   {
     path: '/help',
-    icon: 'i-carbon-information'
+    icon: 'i-carbon-information',
   },
   {
     path: '/settings',
-    icon: 'i-carbon-settings'
-  }
+    icon: 'i-carbon-settings',
+  },
 ]
 </script>
 

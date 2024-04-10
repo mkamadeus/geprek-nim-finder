@@ -2,64 +2,69 @@ export const useSearch = defineStore('search', {
   state: () => {
     return {
       query: useLocalStorage('geprek-query', ''),
+      chips: [] as string[],
       pagination: {
         page: 1,
         showing: 0,
-        total: 0
+        total: 0,
       },
       isTyping: false,
       isLoading: false,
-      result: [] as Student[]
+      result: [] as Student[],
     }
   },
   actions: {
-    getResult () {
+    getResult() {
       return this.result
     },
-    resetResult () {
+    resetResult() {
       this.result = []
     },
-    async search () {
+    addChip(chip: string) {
+      this.chips.push(chip)
+    },
+    removeChip(index: number) {
+      this.chips.splice(index, 1)
+    },
+    async search() {
       this.pagination.page = 1
       this.isLoading = true
       const paginatedResult = await useFetch<SearchResponseBody>('/api/search', {
         method: 'POST',
         body: {
           query: this.query,
-          page: this.pagination.page
-        }
+          page: this.pagination.page,
+        },
       })
       this.isLoading = false
 
-      if (!paginatedResult.data.value) {
+      if (!paginatedResult.data.value)
         return []
-      }
 
       this.result = paginatedResult.data.value.results
       this.pagination.showing = Math.min(paginatedResult.data.value.metadata.page * 10, paginatedResult.data.value.metadata.totalResults)
       this.pagination.total = paginatedResult.data.value.metadata.totalResults
     },
-    async fetchNextPage () {
+    async fetchNextPage() {
       this.pagination.page += 1
       this.isLoading = true
       const paginatedResult = await useFetch<SearchResponseBody>('/api/search', {
         method: 'POST',
         body: {
           query: this.query,
-          page: this.pagination.page
-        }
+          page: this.pagination.page,
+        },
       })
       this.isLoading = false
 
-      if (!paginatedResult.data.value) {
+      if (!paginatedResult.data.value)
         return []
-      }
 
       this.result = [...this.result, ...paginatedResult.data.value.results]
       this.pagination.showing = Math.min(paginatedResult.data.value.metadata.page * 10, paginatedResult.data.value.metadata.totalResults)
       this.pagination.total = paginatedResult.data.value.metadata.totalResults
-    }
-  }
+    },
+  },
 })
 
 // export const useSearch = defineStore('search', {

@@ -9,5 +9,5 @@ export const useSettings = defineStore('settings', {
   },
   persist: {
     storage: persistedState.localStorage,
-  }
+  },
 })

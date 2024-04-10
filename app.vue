@@ -2,6 +2,10 @@
 useSearch()
 useDark()
 
+await useFaculties()
+await useMajors()
+await useDirectory()
+
 // eslint-disable-next-line no-console
 console.info('🍗 🔥 Ready to geprek!')
 </script>

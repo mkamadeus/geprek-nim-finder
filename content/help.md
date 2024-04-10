@@ -20,7 +20,6 @@ inspirations:
 Geprek NIM Finder dibangun melalui bantuan dan masukan dari beberapa pihak, baik dalam implementasi maupun ide-ide fitur yang ada untuk NIM Finder ini.
 Terima kasih kepada orang-orang berikut:
 
-
 ::supporters
 ---
 supporters:
@@ -53,7 +52,7 @@ fakultas, atau jurusan yang bersangkutan.
 Berikut ini penjelasan terkait beberapa fitur pencarian yang bisa dilakukan.
 
 - **Pencarian lewat NIM**
-  
+
   Tentunya, Anda bisa mencari lewat NIM yang diberikan.
   Kalau tidak bisa ini, bukan NIM finder namanya.
   Misalnya, `13518035`.
@@ -63,7 +62,7 @@ Berikut ini penjelasan terkait beberapa fitur pencarian yang bisa dilakukan.
   Misalnya, `13518`.
 
 - **Pencarian lewat nama**
-  
+
   Anda bisa melakukan pencarian lewat nama seseorang.
   Masukan nama dapat berupa potongan nama seseorang.
   Misalnya,
@@ -72,14 +71,14 @@ Berikut ini penjelasan terkait beberapa fitur pencarian yang bisa dilakukan.
   `mat kev`, dll.
 
 - **Pencarian lewat fakultas/jurusan dan tahun**
-  
+
   Anda dapat mencari seseorang atau beberapa orang berdasarkan tahun dan fakultas/jurusannya.
   Dengan memberikan masukan ini beserta pencarian nama, akan dihasilkan hasil yang merupakan subset dari kedua pencarian tersebut.
 
 - **Pencarian menggunakan chips/filter**
-  
-  Anda bisa menambahkan filter lewat chips, demi kemudahan pencarian.    
-		
+
+  Anda bisa menambahkan filter lewat chips, demi kemudahan pencarian.
+
 Terkait pencarian fakultas, saat ini bisa dilakukan lewat pencarian dari inisial suatu fakultas diikuti dengan tahunnya, seperti contoh `MA18`.
 
 Pencarian dengan chips bisa dilakukan dengan mengetikan dalam format `?<query anda>?`.

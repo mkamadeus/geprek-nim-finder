@@ -6,11 +6,18 @@ export default defineNuxtConfig({
     '@pinia-plugin-persistedstate/nuxt',
     '@vueuse/nuxt',
     '@unocss/nuxt',
-    '@nuxtjs/eslint-module',
-    'radix-vue/nuxt'
+    '@nuxt/eslint',
+    'radix-vue/nuxt',
+    '@nuxt/test-utils/module',
   ],
+  eslint: {
+    config: {
+      standalone: false,
+      // stylistic: true,
+    },
+  },
   css: [
-    '@unocss/reset/tailwind.css'
+    '@unocss/reset/tailwind.css',
   ],
   devServerHandlers: [],
   app: {
@@ -27,9 +34,9 @@ export default defineNuxtConfig({
         { property: 'og:description', content: 'Geprek ITB NIM Finder' },
         { property: 'og:title', content: 'mkamadeus.dev' },
         { property: 'og:url', content: 'https://geprek.mkamadeus.dev' },
-        { property: 'og:locale', content: 'en_US' }
-      ]
-    }
+        { property: 'og:locale', content: 'en_US' },
+      ],
+    },
   },
   // i18n: {
   //   langDir: './locales',
@@ -63,17 +70,17 @@ export default defineNuxtConfig({
   // },
   content: {
     markdown: {
-      anchorLinks: false
-    }
+      anchorLinks: false,
+    },
   },
   nitro: {
     storage: {
       cache: {
-        driver: 'memory'
-      }
-    }
+        driver: 'memory',
+      },
+    },
   },
   devtools: {
-    enabled: true
-  }
+    enabled: true,
+  },
 })

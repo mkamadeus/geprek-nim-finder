@@ -6,13 +6,13 @@ const geprek = [
   'Ayam Geprek Senbu',
   'I Am Geprek Senbu',
   'Ayam Geprek Kepribon',
-  'Ayam Geprek Koplak'
+  'Ayam Geprek Koplak',
 ]
 
 // randomize geprek
 const geprekIndex = Math.floor(Math.random() * geprek.length)
 
-type NavigationHeader = {
+interface NavigationHeader {
   title: string
   subtitle: string
 }
@@ -20,16 +20,16 @@ type NavigationHeader = {
 const navigations: Record<string, NavigationHeader> = {
   '/': {
     title: 'Geprek ITB NIM Finder',
-    subtitle: `Digeprek oleh ${geprek[geprekIndex]}.`
+    subtitle: `Digeprek oleh ${geprek[geprekIndex]}.`,
   },
   '/help': {
     title: 'Bantuan',
-    subtitle: 'Bagi kalian yang suka ayam geprek.'
+    subtitle: 'Bagi kalian yang suka ayam geprek.',
   },
   '/settings': {
     title: 'Pengaturan',
-    subtitle: 'Gepreknya level berapa?'
-  }
+    subtitle: 'Gepreknya level berapa?',
+  },
 }
 
 const route = useRoute()
@@ -39,7 +39,9 @@ const navHeader = computed(() => (navigations[route.path] ? navigations[route.pa
 <template>
   <div p="6 lg:x-64" mx-auto min-h-screen container>
     <!-- HEADER -->
-    <NavigationHeader :title="navHeader.title" :subtitle="navHeader.subtitle" />
+    <ClientOnly>
+      <NavigationHeader :title="navHeader.title" :subtitle="navHeader.subtitle" />
+    </ClientOnly>
     <!-- <template v-if="$route.path === '/'">
       <NavigationHeader title="Geprek NIM Finder" :subtitle="`Digeprek oleh ${geprek[geprekIndex]}.`" />
     </template>

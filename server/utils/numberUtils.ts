@@ -1,15 +1,17 @@
-export const hasNumber = (text: string) => {
+export function hasNumber(text: string) {
   for (const c of text) {
     const charCode = c.charCodeAt(0)
-    if (charCode >= 48 && charCode <= 57) { return true }
+    if (charCode >= 48 && charCode <= 57)
+      return true
   }
   return false
 }
 
-export const isNumber = (text: string) => {
+export function isNumber(text: string) {
   for (const c of text) {
     const charCode = c.charCodeAt(0)
-    if (charCode < 48 || charCode > 57) { return false }
+    if (charCode < 48 || charCode > 57)
+      return false
   }
   return true
 }

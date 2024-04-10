@@ -1,11 +1,13 @@
 declare global {
   // TODO: define better type
-  type NIM = `${number}`
-  type Student = {
+  type NIM = `${FacultyID}${number}` | `${MajorID}${number}`
+  interface Student {
     name: string
-    tpbID: NIM
-    majorID: NIM | null
+    tpbID: `${FacultyID}${number}`
+    majorID: `${MajorID}${number}` | null
   }
+
+  type RawStudent = ([string, NIM, NIM] | [string, NIM])
 }
 
-export {};
+export {}

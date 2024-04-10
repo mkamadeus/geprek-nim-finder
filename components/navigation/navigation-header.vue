@@ -1,8 +1,8 @@
 <script setup lang="ts">
-type Props = {
-  title: string;
-  subtitle: string;
-};
+interface Props {
+  title: string
+  subtitle: string
+}
 
 defineProps<Props>()
 </script>

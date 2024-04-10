@@ -1,17 +1,17 @@
 <script setup lang="ts">
-type Props = {
-  placeholder?: string;
-  options: any[];
-  values: any[];
-  modelValue?: any;
-};
-
-const props = defineProps<Props>()
-if (props.values.length !== props.options.length) {
-  throw new Error('Values and options must have the same length')
+interface Props {
+  placeholder?: string
+  options: any[]
+  values: any[]
+  modelValue?: any
 }
 
+const props = defineProps<Props>()
 const emits = defineEmits(['update:modelValue'])
+
+if (props.values.length !== props.options.length)
+  throw new Error('Values and options must have the same length')
+
 const data = useVModel(props, 'modelValue', emits)
 </script>
 
@@ -29,7 +29,7 @@ const data = useVModel(props, 'modelValue', emits)
       p-2
       space-x-2
     >
-      <SelectValue :placeholder="placeholder" />
+      <SelectValue :placeholder="placeholder" truncate />
       <div block class="i-carbon-chevron-down" />
     </SelectTrigger>
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-type Props = {
-  modelValue: boolean;
-};
+interface Props {
+  modelValue: boolean
+}
 const props = defineProps<Props>()
 const emits = defineEmits(['update:modelValue'])
 

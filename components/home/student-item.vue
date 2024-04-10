@@ -2,63 +2,39 @@
 import { useSettings } from '~/stores/settings'
 
 // props
-type Props = {
-  student: Student;
-  isSpecial: boolean;
-};
+interface Props {
+  student: Student
+  isSpecial: boolean
+}
 
 const props = defineProps<Props>()
-
-// remap dicts
-const majorsResponse = await useFetch<Record<string, string>>('api/list')
-if (!majorsResponse) {
-  throw new Error('Failed to load majors')
-}
-const codesResponse = await useFetch<Record<string, string>>('api/codes')
-if (!codesResponse) {
-  throw new Error('Failed to load codes')
-}
-const majors = majorsResponse.data.value!
-// const codes = majorsResponse.data.value!
-
 const { showYear, useSBMYear } = useSettings()
 
-const getMajorName = () => {
-  const prefix = props.student.majorID?.slice(0, 3) ?? props.student.tpbID.slice(0, 3)
-  const year =
-    2000 +
-    parseInt(props.student.tpbID.slice(3, 5)) + // got from NIM
-    (useSBMYear && ['190', '192', '197'].includes(prefix) ? 3 : 0) // add 3 years if student is under SBM
-  const major = majors[prefix]
-  // const shortened = codes[prefix]
+const prefix = props.student.majorID?.slice(0, 3) ?? props.student.tpbID.slice(0, 3)
+const isUsingTPBId = !props.student.majorID
 
-  // let result: string
-  // switch (mode) {
-  //   case MajorMode.LONG:
-  //     result = `${major}${showYear ? ` ${year}` : ''}`;
-  //     break;
-  //   case MajorMode.SHORT:
-  //     result = `${shortened}${showYear ? `${year}` : ''}`;
-  //     break;
-  //   case MajorMode.BOTH:
-  //     result = `${major} (${shortened}${showYear ? `${year}` : ''})`;
-  //     break;
-  //   default:
-  //     break;
-  //   }
-  const result = `${major}${showYear ? ` ${year}` : ''}`
-
-  return result
+let majorName = ref('')
+if (isUsingTPBId) {
+  const faculty = await useFaculty(prefix as FacultyID)
+  majorName = ref(faculty.value?.name ?? '')
 }
+else {
+  const major = await useMajor(prefix as MajorID)
+  majorName = ref(major.value?.name ?? '')
+}
+
+const year
+    = computed(() => 2000
+    + Number.parseInt(props.student.tpbID.slice(3, 5)) // got from NIM
+    + (useSBMYear && ['190', '192', '197'].includes(prefix) ? 3 : 0))
 
 const clipboard = useClipboard()
 // const { t } = useI18n();
 </script>
 
 <template>
-  <li
+  <div
     bg="hover:gray-100/50 hover:dark:gray-700/50"
-
     p="y-1 x-2"
     flex
     cursor-pointer
@@ -90,7 +66,7 @@ const clipboard = useClipboard()
         ><div class="i-carbon-star-filled" /></span>
       </div>
       <div text="xs md:sm dark:gray-300" select-none font-300 italic>
-        {{ getMajorName() }}
+        {{ majorName }} {{ showYear ? `${year}` : '' }}
       </div>
     </div>
     <div>
@@ -116,7 +92,7 @@ const clipboard = useClipboard()
         {{ student.tpbID }}
       </div>
     </div>
-  </li>
+  </div>
 </template>
 
 <style scoped>

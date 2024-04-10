@@ -6,14 +6,14 @@ const search = useSearch()
 
 // status
 const isIdle = computed(
-  () => !search.isLoading && search.result.length === 0 && search.query.length <= 2
+  () => !search.isLoading && search.result.length === 0 && search.query.length <= 2,
 )
 const isLoading = computed(() => search.isLoading)
 const isShowing = computed(
-  () => !search.isLoading && search.result.length !== 0
+  () => !search.isLoading && search.result.length !== 0,
 )
 const isNone = computed(
-  () => !search.isTyping && !search.isLoading && search.result.length === 0 && search.query.length > 2
+  () => !search.isTyping && !search.isLoading && search.result.length === 0 && search.query.length > 2,
 )
 </script>
 

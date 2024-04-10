@@ -1,77 +1,30 @@
 <script setup lang="ts">
+// const directory = await useDirectory()
 
-const faculties = {
-  
-}
+// const faculties = Object.entries(directory.value!).map(([_, faculty]) => faculty.name)
+// const facultyIds = Object.entries(directory.value!).map(([facultyId]) => facultyId)
 
-const majors = [
-  'Matematika',
-  'Fisika',
-  'Astronomi',
-  'Mikrobiologi',
-  'Kimia',
-  'Biologi',
-  'Sains dan Teknologi Farmasi',
-  'Aktuaria',
-  'Rekayasa Hayati',
-  'Rekayasa Pertanian',
-  'Rekayasa Kehutanan',
-  'Farmasi Klinik dan Komunitas',
-  'Teknologi Pasca Panen',
-  'Teknik Geologi',
-  'Teknik Pertambangan',
-  'Teknik Perminyakan',
-  'Teknik Geofisika',
-  'Teknik Metalurgi',
-  'Meteorologi',
-  'Oseanografi',
-  'Teknik Kimia',
-  'Teknik Mesin',
-  'Teknik Elektro',
-  'Teknik Fisika',
-  'Teknik Industri',
-  'Teknik Informatika',
-  'Aeronotika dan Astronotika',
-  'Teknik Material',
-  'Teknik Pangan',
-  'Manajemen Rekayasa Industri',
-  'Teknik Bioenergi dan Kemurgi',
-  'Teknik Sipil',
-  'Teknik Geodesi dan Geomatika',
-  'Arsitektur',
-  'Teknik Lingkungan',
-  'Perencanaan Wilayah dan Kota',
-  'Teknik Kelautan',
-  'Rekayasa Infrastruktur Lingkungan',
-  'Teknik dan Pengelolaan Sumber Daya Air',
-  'Fakultas Matematika dan Ilmu Pengetahuan Alam',
-  'Sekolah Ilmu Teknologi Hayati - Sains',
-  'Sekolah Farmasi',
-  'Fakultas Ilmu dan Teknologi Kebumian',
-  'Fakultas Teknik Pertambangan dan Perminyakan',
-  'Sekolah Teknik Elektro dan Informatika - Rekayasa',
-  'Fakultas Teknik Sipil dan Lingkungan',
-  'Fakultas Teknik Industri',
-  'Fakultas Seni Rupa dan Desain',
-  'Fakultas Teknik Mesin dan Dirgantara',
-  'Seni Rupa',
-  'Desain',
-  'Kriya',
-  'Desain Interior',
-  'Desain Komunikasi Visual',
-  'Desain Produk',
-  'Teknik Tenaga Listrik',
-  'Teknik Telekomunikasi',
-  'Sistem Teknologi dan Informasi',
-  'Teknik Biomedis',
-  'Manajemen',
-  'Kewirausahaan',
-  'Sekolah Teknik Elektro dan Informatika - Komputasi',
-  'Sekolah Bisnis dan Manajemen',
-  'Sekolah Ilmu Teknologi Hayati - Rekayasa',
-  'Sekolah Arsitektur, Perencanaan dan Pengembangan Kebijakan'
-]
+const faculties = await useFaculties()
+const facultyIds = computed(() => Object.keys(faculties.value!))
+
+const majors = await useMajors()
+const majorIds = computed(() => Object.keys(majors.value!))
+
+const faculty = ref<string>('')
+const major = ref<string>('')
+const year = ref<string>('')
+
+watch(() => faculty.value, () => {
+  major.value = ''
+})
+
 const years = ['2017', '2018', '2019', '2020', '2021', '2022', '2023']
+
+const search = useSearch()
+function onSubmit(e: Event) {
+  e.preventDefault()
+  search.addChip(`${major.value}-${year.value}`)
+}
 </script>
 
 <template>
@@ -91,7 +44,6 @@ const years = ['2017', '2018', '2019', '2020', '2021', '2022', '2023']
         space-x-1
       >
         <div class="i-carbon-settings-adjust" />
-        <!-- <div>Filter</div> -->
       </DialogTrigger>
     </div>
     <DialogPortal>
@@ -130,18 +82,23 @@ const years = ['2017', '2018', '2019', '2020', '2021', '2022', '2023']
         <form mt-5>
           <fieldset class="mb-[15px] items-center gap-5">
             <label class="w-24" text="right sm gray-700 dark:gray-300" for="name">
-              Fakultas atau Jurusan
+              Fakultas
             </label>
-            <Dropdown placeholder="Pilih fakultas/jurusan..." :options="majors" :values="majors" />
+            <Dropdown v-model="faculty" placeholder="Pilih fakultas..." :options="faculties" :values="facultyIds" />
+          </fieldset>
+          <fieldset v-if="faculty" class="mb-[15px] items-center gap-5">
+            <label class="w-24" text="right sm gray-700 dark:gray-300" for="name">
+              Jurusan
+            </label>
+            <Dropdown v-model="major" placeholder="Pilih jurusan..." :options="majors" :values="majorIds" />
           </fieldset>
           <fieldset class="mb-[15px] items-center gap-5">
             <label class="w-24" text="right sm gray-700 dark:gray-300" for="username"> Tahun </label>
-            <Dropdown placeholder="Pilih angkatan..." :options="years" :values="years" />
+            <Dropdown v-model="year" placeholder="Pilih angkatan..." :options="years" :values="years" />
           </fieldset>
           <div class="mt-5 flex justify-end">
             <DialogClose as-child>
               <button
-
                 bg="teal-500 hover:teal-600"
                 text="white dark:"
                 h-10
@@ -152,8 +109,9 @@ const years = ['2017', '2018', '2019', '2020', '2021', '2022', '2023']
                 p="x-2"
                 focus:outline-none
                 shadow="none focus:~"
+                @click="onSubmit"
               >
-                Save changes
+                Tambahkan
               </button>
             </DialogClose>
           </div>

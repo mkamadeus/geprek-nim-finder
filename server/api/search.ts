@@ -1,36 +1,35 @@
 import { isNumber } from '../utils/numberUtils'
 
+const LIMIT = 10
+
 export default defineEventHandler(async (event) => {
-  const { query, chips, page } : SearchRequestBody = await readBody(event)
+  const { query, chips, page }: SearchRequestBody = await readBody(event)
   // const students = await useStorage().getItem<Student[]>('students')
 
   const searchResults = await search(query, chips || [])
   const results = searchResults.slice((page - 1) * LIMIT, page * LIMIT)
 
-  const response : SearchResponseBody = {
+  const response: SearchResponseBody = {
     results,
     metadata: {
       page,
       totalPages: Math.ceil(searchResults.length / LIMIT),
-      totalResults: searchResults.length
-    }
+      totalResults: searchResults.length,
+    },
   }
   // const result = students!.find(({tpbID, majorID}) => tpbID == nim || majorID == nim)
   return response
 })
 
-const LIMIT = 10
-
-const getTokens = async (query: string, settings?: Partial<SearchConfig>) => {
-  const codes = await useStorage().getItem<Record<string, string>>('codes')
-  if (!codes) {
+async function getTokens(query: string, settings?: Partial<SearchConfig>) {
+  const codes = await useStorage().getItem<Record<string, string>>('codeToID')
+  if (!codes)
     throw new Error('Failed to load codes')
-  }
 
-  const result: { alphabetic: string[]; numeric: string[]; prefixes: string[] } = {
+  const result: { alphabetic: string[], numeric: string[], prefixes: string[] } = {
     alphabetic: [],
     numeric: [],
-    prefixes: []
+    prefixes: [],
   }
 
   // get prefixes
@@ -42,7 +41,7 @@ const getTokens = async (query: string, settings?: Partial<SearchConfig>) => {
   const occurrences: [number, number][] = []
 
   while (matches != null) {
-    const [full, code, year, yearSuffix] = matches
+    const [full, code, _year, yearSuffix] = matches
     const index = matches.index
     const length = full.length
 
@@ -51,11 +50,8 @@ const getTokens = async (query: string, settings?: Partial<SearchConfig>) => {
     // if code exists, insert as prefix
     if (prefix) {
       // handle SBM year
-      if (settings && settings.useSBMYear) {
-        const offset = ['190', '192', '197'].includes(prefix) ? 3 : 0
-        result.prefixes.push(prefix + (parseInt(yearSuffix) - offset).toString())
-      } else {
-      }
+      const offset = ['190', '192', '197'].includes(prefix) && settings && settings.useSBMYear ? 3 : 0
+      result.prefixes.push(prefix + (Number.parseInt(yearSuffix) - offset).toString())
     }
     result.prefixes.push(prefix + yearSuffix)
 
@@ -70,32 +66,32 @@ const getTokens = async (query: string, settings?: Partial<SearchConfig>) => {
   let cleanQuery = query
 
   let offset = 0
-  while (occurrences.length != 0) {
+  while (occurrences.length !== 0) {
     const [index, length] = occurrences.pop()!
-    cleanQuery =
-      cleanQuery.slice(0, index + offset) + cleanQuery.slice(index + length + offset)
+    cleanQuery
+      = cleanQuery.slice(0, index + offset) + cleanQuery.slice(index + length + offset)
     offset += length
   }
   cleanQuery = cleanQuery.replace(/ +/g, ' ').trim()
-
-  console.log(cleanQuery)
 
   // parse query
   const tokenized = cleanQuery.split(' ')
 
   // parse query to different types
   for (let t of tokenized) {
-    if (t.length < 1) { continue }
+    if (t.length < 1)
+      continue
     t = t.toLowerCase()
 
-    if (isNumber(t)) { result.numeric.push(t) } else { result.alphabetic.push(t) }
+    if (isNumber(t))
+      result.numeric.push(t)
+    else result.alphabetic.push(t)
   }
 
-  console.log(result)
   return result
 }
 
-const search = async (query: string, chips: string[], settings?: Partial<SearchConfig>) : Promise<Student[]> => {
+async function search(query: string, chips: string[], settings?: Partial<SearchConfig>): Promise<Student[]> {
   const { alphabetic, numeric, prefixes } = await getTokens(query)
 
   const students = await useStorage().getItem<Student[]>('students')
@@ -104,23 +100,27 @@ const search = async (query: string, chips: string[], settings?: Partial<SearchC
   const filtered = students!
     // filter based on year limit
     .filter((s) => {
-      if (!settings || !settings.yearLimit) { return true }
-      return 2000 + parseInt(s.tpbID.slice(3, 5)) >= settings.yearLimit
+      if (!settings || !settings.yearLimit)
+        return true
+      return 2000 + Number.parseInt(s.tpbID.slice(3, 5)) >= settings.yearLimit
     })
     .filter(async (s) => {
-      if (chips.length === 0) { return true }
+      if (chips.length === 0)
+        return true
 
       for (const c of chips) {
-        const { alphabetic, numeric, prefixes } = await getTokens(c)
+        const { alphabetic, prefixes } = await getTokens(c)
 
         for (const t of prefixes) {
-          if (s.tpbID.startsWith(t) || (s.majorID && s.majorID.startsWith(t))) { return true }
+          if (s.tpbID.startsWith(t) || (s.majorID && s.majorID.startsWith(t)))
+            return true
         }
 
         for (const t of alphabetic) {
           const tokenizedName = s.name.toLowerCase().split(' ')
           for (const n of tokenizedName) {
-            if (n.startsWith(t) || n.endsWith(t)) { return true }
+            if (n.startsWith(t) || n.endsWith(t))
+              return true
           }
         }
       }
@@ -129,10 +129,12 @@ const search = async (query: string, chips: string[], settings?: Partial<SearchC
     })
     // filter based on prefixes
     .filter((s) => {
-      if (prefixes.length === 0) { return true }
+      if (prefixes.length === 0)
+        return true
 
       for (const t of prefixes) {
-        if (s.tpbID.startsWith(t) || (s.majorID && s.majorID.startsWith(t))) { return true }
+        if (s.tpbID.startsWith(t) || (s.majorID && s.majorID.startsWith(t)))
+          return true
       }
 
       return false
@@ -145,9 +147,8 @@ const search = async (query: string, chips: string[], settings?: Partial<SearchC
       // ===== FILTER BY PREFIX ====
 
       // when no prefix given
-      if (alphabetic.length === 0 && numeric.length === 0) {
+      if (alphabetic.length === 0 && numeric.length === 0)
         included = true
-      }
 
       // ===== FILTER BY NAME =====
 
@@ -161,8 +162,10 @@ const search = async (query: string, chips: string[], settings?: Partial<SearchC
 
           let locationFactor = factor
           for (const n of tokenizedName) {
-            if (n.startsWith(t)) { score += 3 * locationFactor }
-            if (n.endsWith(t)) { score += 2 * locationFactor }
+            if (n.startsWith(t))
+              score += 3 * locationFactor
+            if (n.endsWith(t))
+              score += 2 * locationFactor
             locationFactor *= 0.9
           }
 
@@ -175,27 +178,32 @@ const search = async (query: string, chips: string[], settings?: Partial<SearchC
 
       for (const t of numeric) {
         if (s.tpbID.includes(t) || (s.majorID && s.majorID.includes(t))) {
-          if (s.tpbID.startsWith(t) || (s.majorID && s.majorID.startsWith(t))) { score += 3 }
-          if (s.tpbID.endsWith(t) || (s.majorID && s.majorID.endsWith(t))) { score += 2 }
+          if (s.tpbID.startsWith(t) || (s.majorID && s.majorID.startsWith(t)))
+            score += 3
+          if (s.tpbID.endsWith(t) || (s.majorID && s.majorID.endsWith(t)))
+            score += 2
           included = true
         }
       }
 
-      if (included) {
+      if (included)
         result.push([s, score])
-      }
 
       return result
     }, [] as [Student, number][])
 
   filtered.sort((s1, s2) => {
     // first, sort by score
-    if (s1[1] > s2[1]) { return -1 }
-    if (s1[1] < s2[1]) { return 1 }
+    if (s1[1] > s2[1])
+      return -1
+    if (s1[1] < s2[1])
+      return 1
 
     // defaults to sort by name
-    if (s1[0].name > s2[0].name) { return 1 }
-    if (s1[0].name < s2[0].name) { return -1 }
+    if (s1[0].name > s2[0].name)
+      return 1
+    if (s1[0].name < s2[0].name)
+      return -1
     return 0
   })
   const result = filtered.map(([s, _]) => s)

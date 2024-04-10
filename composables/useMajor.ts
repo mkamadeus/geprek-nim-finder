@@ -1,0 +1,31 @@
+export async function useMajors() {
+  const nuxtApp = useNuxtApp()
+  const { data, error } = await useFetch<Record<string, Major>>('/api/major', {
+    getCachedData(key) {
+      return nuxtApp.payload.data[key] || nuxtApp.static.data[key]
+    },
+    lazy: true,
+    key: 'majors',
+  })
+  if (error.value) {
+    throw createError({
+      statusCode: 502,
+      statusMessage: 'Major data is not available',
+    })
+  }
+
+  return data
+}
+
+export async function useMajor(id: MajorID) {
+  const majors = await useMajors()
+  if (!majors.value) {
+    throw createError({
+      statusCode: 502,
+      statusMessage: 'Major data is not available',
+    })
+  }
+
+  const result = computed(() => (majors.value)?.[id] ?? null)
+  return result
+}
