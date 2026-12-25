@@ -1,0 +1,52 @@
+# AGENTS.md
+
+Nuxt 4 app for searching ITB students by name, NIM, or major code. Setup and scripts are in [README.md](README.md).
+
+## Checks
+
+Run these before handing off a change; CI runs the same three:
+
+```bash
+pnpm lint        # lint:fix also formats; there is no Prettier or Biome
+pnpm type-check
+pnpm test
+```
+
+If `pnpm` isn't on the PATH, use `corepack pnpm`. For UI changes, also run the app and look at it: no tests cover components.
+
+## Layout
+
+The app uses the flat Nuxt 3 directory layout: `components/`, `pages/`, and the rest sit at the root, not under `app/`.
+
+| Path | Holds |
+| --- | --- |
+| `server/plugins/db.ts` | Startup: downloads data and builds the search engine. API requests wait for it |
+| `server/repository/` | Fetching and mapping of the upstream dataset |
+| `server/utils/searchEngine.ts` | Query parsing, matching, and ranking |
+| `server/api/search.ts`, `server/utils/cache.ts` | Search endpoint, paging, and the 5-minute result cache |
+| `stores/search.ts` | Query, chips, paging, and calls to the search API |
+| `stores/settings.ts` | User settings, saved in `localStorage` |
+| `composables/` | Faculty and major lookups, copy notifications |
+| `types/*.d.ts` | Global types, so they need no import |
+
+## Conventions
+
+- Component files are kebab-case and auto-imported with their folder as a prefix: `components/home/search-bar.vue` is `<HomeSearchBar>`.
+- Styling uses UnoCSS attributes (`flex="~ col"`, `text="sm gray-400"`). Follow that rather than adding CSS files.
+- UI text is Indonesian.
+- Use Conventional Commits.
+
+## Domain
+
+- A NIM is 8 digits: a 3-digit faculty or major code, a 2-digit admission year, and a 3-digit sequence number. `13518035` is major 135 (IF), 2018, number 035.
+- Students have a `tpbID` from their first year, starting with a faculty code, and a `majorID` once they enter a major. `majorID` can be null.
+- To add a year, add its file to `STUDENT_JSON_LIST` in `server/repository/constants.ts`, and update the year list in `components/home/search-filter.vue`.
+- The dataset contains real names. Don't copy rows into tests, docs, or logs; make up examples.
+
+## Watch out for
+
+- Student data lives in memory and is downloaded on every start. If a required download fails, startup fails.
+- Ranking depends on the gaps between the score constants in `searchEngine.ts`. Read [docs/search.md](docs/search.md) before changing them.
+- i18n is switched off. `locales/`, the i18n packages, and the commented-out config in `nuxt.config.ts` and `pages/settings.vue` are kept on purpose.
+- TypeScript stays on 6.x until `typescript-eslint` supports 7.
+- Dependency build scripts are blocked unless listed under `allowBuilds` in `pnpm-workspace.yaml`.

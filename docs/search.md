@@ -1,0 +1,53 @@
+# Search
+
+Search runs on the server, in `server/utils/searchEngine.ts`. `server/plugins/db.ts` builds the engine once at startup, and `server/api/search.ts` adds paging and a 5-minute cache.
+
+## From keystroke to results
+
+1. The search bar waits 500 ms after the last keystroke, then searches if the query has at least 2 characters or a chip is set.
+2. Adding or removing a chip, or changing a setting that affects search, searches again at once.
+3. The server returns 10 results per page. "Geprek lagi!" loads the next page with the same query, chips, and settings.
+
+## What a query means
+
+| Part | Example | Matches |
+| --- | --- | --- |
+| Word | `budi` | Names, tolerating typos |
+| Code and year | `if18`, `if 18`, `if2018`, `stei-r18` | Students of that major or faculty and year |
+| Number | `13518` | NIMs containing the digits |
+| Year next to a word | `budi 18`, `budi 2018` | Students admitted that year |
+
+A student must match every part, in any order: `budi if18` finds people named Budi in IF 2018. The exception is several codes, where any one is enough, so `if18 el18` finds both majors. Every chip must match as well, and students admitted before the year limit are left out.
+
+Case, accents, and punctuation are ignored. Only the first 8 distinct words and numbers count.
+
+## Matching names
+
+[Fuse.js](https://www.fusejs.io) does the fuzzy matching. It runs over the distinct words that occur in names (about 36,000) rather than over full names (about 45,000). That was roughly twice as fast when measured, and it makes word order irrelevant.
+
+| Match | Example for `budi` | Score |
+| --- | --- | --- |
+| Whole word | Budi | 1 |
+| Start of a word | Budiman | 0.9 |
+| Inside a word | Setiabudi | 0.8 |
+| Fuzzy | Bodi | Up to 0.7, less for each typo |
+
+Fuse alone is too generous with short names: it also matches `budi` to "Yudistira". A fuzzy match therefore has to start with the same letter and be about as long as the query word: within 1 character for words of up to 5 letters, and within 2 for longer ones. Words of 1 to 3 letters only match the start of a word.
+
+## Highlighting
+
+Each result says which parts matched, and `components/highlighted-text.vue` marks them. A typed part is marked exactly, and a fuzzy match marks the whole word. Codes such as `if18` mark the start of the NIM. Chips and years mark nothing.
+
+## Ranking
+
+A student's score is the average over all words and numbers in the query. Numbers score 1 for a full NIM, 0.9 for its start, and 0.8 for any other part.
+
+- **Earlier words count slightly more:** a match loses 0.01 for each word before it in the name, up to 0.03.
+- **Newer students get at most 0.05 extra.** This is less than the gap between the kinds of match, so for a single word a better match always comes first.
+- **Ties** go to the newer student, then to alphabetical order.
+
+## Known gaps
+
+- **Different first letters aren't treated as typos:** `kristian` doesn't find "Cristian".
+- **2023 has no majors yet.** The dataset only has faculty NIMs for that year, so `if23` finds nothing but `stei-k23` works.
+- **Alternative faculty names** in the dataset, such as `STEI` for STEI-R, aren't recognised as codes.
