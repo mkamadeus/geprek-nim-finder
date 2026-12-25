@@ -1,30 +1,26 @@
 <script setup lang="ts">
-interface Props {
-  modelValue: boolean
-}
-
-const props = defineProps<Props>()
-const emits = defineEmits(['update:modelValue'])
-
-function toggle() {
-  emits('update:modelValue', !props.modelValue)
-}
+const model = defineModel<boolean>({ required: true })
 </script>
 
 <template>
-  <div
-
+  <button
+    type="button"
+    role="switch"
+    :aria-checked="model"
+    block
     h-6
     w-12
+    shrink-0
     cursor-pointer
     rounded-full
     p-1
     transition-all
-    :class="modelValue ? 'bg-teal-500' : 'dark:bg-gray-700 bg-gray-300'"
-    @click="toggle"
+    outline="focus-visible:~ focus-visible:2 focus-visible:offset-2 focus-visible:teal-500"
+    :class="model ? 'bg-teal-500' : 'dark:bg-gray-700 bg-gray-300'"
+    @click="model = !model"
   >
-    <div
-
+    <span
+      block
       h-4
       w-4
       rounded-full
@@ -32,7 +28,7 @@ function toggle() {
       shadow
       transition="all ease-out"
       transform="~"
-      :class="modelValue ? 'translate-x-6' : 'translate-x-0'"
+      :class="model ? 'translate-x-6' : 'translate-x-0'"
     />
-  </div>
+  </button>
 </template>

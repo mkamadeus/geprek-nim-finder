@@ -1,25 +1,26 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="T extends string | number">
 interface Props {
   placeholder?: string
-  options: any[]
-  values: any[]
-  modelValue?: any
+  options: (string | number)[]
+  values: T[]
 }
 
+// Attributes such as id and aria-* belong on the trigger, not on SelectRoot
+defineOptions({ inheritAttrs: false })
+
 const props = defineProps<Props>()
-const emits = defineEmits(['update:modelValue'])
+const model = defineModel<T>()
 
 if (props.values.length !== props.options.length)
   throw new Error('Values and options must have the same length')
-
-const data = useVModel(props, 'modelValue', emits)
 </script>
 
 <template>
-  <!-- eslint-disable-next-line vue/v-on-event-hyphenation -->
-  <SelectRoot :model-value="data" @update:model-value="console.log('yooo');$emit('update:modelValue', $event)">
+  <SelectRoot v-model="model">
     <SelectTrigger
+      v-bind="$attrs"
       flex="~"
+      outline="focus-visible:~ focus-visible:2 focus-visible:offset-2 focus-visible:teal-500"
       bg="gray-100 dark:gray-700"
       text="gray-700 dark:gray-300"
       w-full
@@ -29,24 +30,37 @@ const data = useVModel(props, 'modelValue', emits)
       p-2
       space-x-2
     >
-      <SelectValue :placeholder="placeholder" truncate />
-      <div block class="i-carbon-chevron-down" />
+      <SelectValue
+        :placeholder="placeholder"
+        truncate
+      />
+      <div
+        shrink-0
+        class="i-carbon-chevron-down"
+      />
     </SelectTrigger>
 
     <SelectPortal>
       <SelectContent
-
-        min-w="160px"
-
-        bg="gray-100 dark:gray-700"
-
+        position="popper"
+        align="end"
         :side-offset="5"
+        :collision-padding="10"
+        w="[max(160px,var(--reka-select-trigger-width))]"
+        max-h="[min(20rem,var(--reka-select-content-available-height))]"
+        bg="gray-100 dark:gray-700"
+        border="~ gray-200 dark:gray-600"
+        relative
         z-100
+        overflow-hidden
         rounded
         text-sm
         shadow
       >
+        <!-- The scroll buttons overlay the list; the items' scroll margin keeps focus clear of them -->
         <SelectScrollUpButton
+          pos="absolute top-0 inset-x-0"
+          z-1
           bg="gray-300 dark:gray-600"
           h-25px
           flex
@@ -65,25 +79,26 @@ const data = useVModel(props, 'modelValue', emits)
               :value="value"
               text="black dark:white"
               relative
-              h-25px
+              min-h-8
+              scroll-my-30px
               flex
+              cursor-pointer
               select-none
               items-center
               rounded
-              p="l-[25px] r-[35px]"
-              leading-none
+              p="y-1 l-[25px] r-2"
+              leading-snug
               pointer-events="data-[disabled]:none"
               bg="data-[highlighted]:gray-300 dark:data-[highlighted]:gray-600"
               outline="data-[highlighted]:none"
             >
-              <!-- class="relative h-[25px] flex select-none items-center rounded-[3px] pl-[25px] pr-[35px] text-[13px] leading-none data-[disabled]:pointer-events-none data-[highlighted]:bg-green9 data-[highlighted]:text-green1 data-[highlighted]:outline-none" -->
               <SelectItemIndicator
                 pos="absolute left-0"
                 w-25px
                 inline-flex
                 items-center
                 justify-center
-                text-teal-500
+                text="teal-600 dark:teal-300"
               >
                 <div class="i-carbon-checkmark" />
               </SelectItemIndicator>
@@ -95,6 +110,8 @@ const data = useVModel(props, 'modelValue', emits)
         </SelectViewport>
 
         <SelectScrollDownButton
+          pos="absolute bottom-0 inset-x-0"
+          z-1
           bg="gray-300 dark:gray-600"
           h-25px
           flex
@@ -107,59 +124,4 @@ const data = useVModel(props, 'modelValue', emits)
       </SelectContent>
     </SelectPortal>
   </SelectRoot>
-  <!-- <div relative tabindex="0" min-w="24" @blur="open = false">
-    <div
-      p="2 r-8"
-
-      type="text"
-
-      relative
-      w-full
-      cursor-pointer
-      transition-all
-      bg="dark:gray-700 gray-300"
-      :class="open ? 'rounded-t' : 'rounded'"
-      @click="open = !open"
-    >
-      {{ props.options[selectedIndex] }}
-    </div>
-    <i-carbon-caret-up
-
-      pos="top-2.5"
-
-      absolute
-      right-2
-      transform
-      cursor-pointer
-      transition
-      :class="open ? 'rotate-180' : 'rotate-0'"
-      @click="open = !open"
-    />
-  <div
-    v-if="open"
-    flex="~ col"
-
-    bg="dark:gray-600 gray-200"
-
-    absolute
-    z-10
-    w-full
-    p-1
-    :class="open ? 'rounded-b' : 'rounded'"
-  >
-    <div
-      v-for="(v, i) in values"
-      :key="i"
-      cursor-pointer
-      bg="hover:gray-500"
-      rounded
-      p-1
-      @click="
-        open = false;
-        $emit('update:modelValue', v);
-      "
-    >
-      {{ options[i] }}
-    </div>
-  </div> -->
 </template>

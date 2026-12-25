@@ -9,47 +9,57 @@ const geprek = [
   'Ayam Geprek Koplak',
 ]
 
-// randomize geprek
-const geprekIndex = Math.floor(Math.random() * geprek.length)
+// randomize geprek; useState keeps the server's pick during hydration
+const geprekIndex = useState('layout.geprekIndex', () => Math.floor(Math.random() * geprek.length))
 
 interface NavigationHeader {
   title: string
   subtitle: string
 }
 
+const home: NavigationHeader = {
+  title: 'Geprek ITB NIM Finder',
+  subtitle: `Digeprek oleh ${geprek[geprekIndex.value]}.`,
+}
+
 const navigations: Record<string, NavigationHeader> = {
-  '/': {
-    title: 'Geprek ITB NIM Finder',
-    subtitle: `Digeprek oleh ${geprek[geprekIndex]}.`,
-  },
-  '/help': {
+  help: {
     title: 'Bantuan',
     subtitle: 'Bagi kalian yang suka ayam geprek.',
   },
-  '/settings': {
+  settings: {
     title: 'Pengaturan',
     subtitle: 'Gepreknya level berapa?',
   },
 }
 
 const route = useRoute()
-const navHeader = computed(() => (navigations[route.path] ? navigations[route.path] : navigations['/']))
+const navHeader = computed(() => navigations[String(route.name)] ?? home)
 </script>
 
 <template>
-  <div p="6 lg:x-64" mx-auto min-h-screen container>
+  <div
+    p="6 lg:x-64"
+    mx-auto
+    min-h-screen
+    container
+  >
     <!-- HEADER -->
-    <ClientOnly>
-      <NavigationHeader :title="navHeader.title" :subtitle="navHeader.subtitle" />
-    </ClientOnly>
-    <!-- <template v-if="$route.path === '/'">
-      <NavigationHeader title="Geprek NIM Finder" :subtitle="`Digeprek oleh ${geprek[geprekIndex]}.`" />
-    </template>
-    <template v-else>
-      <NavigationHeader :title="$route.path.slice(1)" :subtitle="$route.path.slice(1)" />
-    </template> -->
-    <main flex="~ col" justify-center>
+    <NavigationHeader
+      :title="navHeader.title"
+      :subtitle="navHeader.subtitle"
+    />
+
+    <main
+      flex="~ col"
+      justify-center
+    >
       <slot />
     </main>
+
+    <!-- Copy Notifications -->
+    <ClientOnly>
+      <CopyNotifications />
+    </ClientOnly>
   </div>
 </template>

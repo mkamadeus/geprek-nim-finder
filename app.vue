@@ -1,17 +1,20 @@
 <script setup lang="ts">
-useSearch()
-useDark()
+useHead({ htmlAttrs: { lang: 'id' } })
 
-await useFaculties()
-await useMajors()
-await useDirectory()
-
-// eslint-disable-next-line no-console
-console.info('🍗 🔥 Ready to geprek!')
+// Search and its filters look these up by key, so load them once for the whole app
+try {
+  await Promise.all([
+    useFaculties(),
+    useMajors(),
+    useDirectory(),
+  ])
+} catch (error) {
+  console.error('Failed to load initial data:', error)
+}
 </script>
 
 <template>
-  <NuxtLayout bg="" font="body">
+  <NuxtLayout>
     <NuxtPage />
   </NuxtLayout>
 </template>
@@ -21,8 +24,13 @@ html {
   --at-apply: antialiased;
 }
 html.dark {
-  overflow-y: scroll;
-  --at-apply: bg-gray-900;
+  color-scheme: dark;
+  --at-apply: bg-gray-900 text-gray-300;
+}
+
+/* On body, not the layout, so dialogs and menus rendered in portals get it too */
+body {
+  --at-apply: font-body;
 }
 
 h1, h2, h3, h4, h5, h6 {
