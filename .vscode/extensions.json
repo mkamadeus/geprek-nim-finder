@@ -1,0 +1,8 @@
+{
+  "recommendations": [
+    "Vue.volar",
+    "antfu.unocss",
+    "dbaeumer.vscode-eslint",
+    "lokalise.i18n-ally"
+  ]
+}

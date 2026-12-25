@@ -1,3 +1,29 @@
-node_modules/
-dist/
+# Dependencies
+node_modules
+
+# Nuxt / Nitro build outputs
 .nuxt
+.output
+.nitro
+.cache
+.data
+dist
+
+# Tests
+coverage
+
+# Logs
+logs
+*.log
+
+# Env files
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+.idea
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json

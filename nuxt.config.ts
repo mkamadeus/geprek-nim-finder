@@ -1,42 +1,44 @@
 export default defineNuxtConfig({
   modules: [
-    '@nuxt/content',
     '@nuxt/image',
     '@pinia/nuxt',
-    '@pinia-plugin-persistedstate/nuxt',
+    'pinia-plugin-persistedstate/nuxt',
     '@vueuse/nuxt',
     '@unocss/nuxt',
-    '@nuxt/eslint',
-    'radix-vue/nuxt',
+    'reka-ui/nuxt',
     '@nuxt/test-utils/module',
+    '@nuxtjs/color-mode',
   ],
-  eslint: {
-    config: {
-      standalone: false,
-      // stylistic: true,
-    },
+  devtools: {
+    enabled: true,
   },
-  css: [
-    '@unocss/reset/tailwind.css',
-  ],
-  devServerHandlers: [],
   app: {
     layoutTransition: { name: 'layout', mode: 'out-in' },
     head: {
       title: 'Geprek ITB NIM Finder',
-      viewport: 'width=device-width,initial-scale=1',
       link: [{ rel: 'canonical', href: 'https://geprek.mkamadeus.dev/' }],
       meta: [
-        { charset: 'utf-8' },
-        { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+        { name: 'description', content: 'Geprek ITB NIM Finder untuk mahasiswa-mahasiswa ITB disertai dengan beberapa kemampuan lainnya.' },
         { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
         { property: 'og:type', content: 'website' },
-        { property: 'og:description', content: 'Geprek ITB NIM Finder' },
-        { property: 'og:title', content: 'mkamadeus.dev' },
+        { property: 'og:title', content: 'Geprek ITB NIM Finder' },
+        { property: 'og:description', content: 'Geprek ITB NIM Finder untuk mahasiswa-mahasiswa ITB disertai dengan beberapa kemampuan lainnya.' },
         { property: 'og:url', content: 'https://geprek.mkamadeus.dev' },
-        { property: 'og:locale', content: 'en_US' },
+        { property: 'og:image', content: 'https://geprek.mkamadeus.dev/chicken.jpg' },
+        { property: 'og:locale', content: 'id_ID' },
+        { name: 'twitter:card', content: 'summary' },
       ],
     },
+  },
+  css: ['@unocss/reset/tailwind.css'],
+  colorMode: {
+    preference: 'system', // default value of $colorMode.preference
+    fallback: 'light', // fallback value if not system preference found
+    globalName: '__NUXT_COLOR_MODE__',
+    componentName: 'ColorScheme',
+    classPrefix: '',
+    classSuffix: '',
+    storageKey: 'nuxt-color-mode',
   },
   // i18n: {
   //   langDir: './locales',
@@ -65,22 +67,11 @@ export default defineNuxtConfig({
   //     },
   //   ]
   // },
-  // pinia: {
-  //   storesDirs: ['./stores/**'],
-  // },
-  content: {
-    markdown: {
-      anchorLinks: false,
-    },
-  },
   nitro: {
     storage: {
       cache: {
         driver: 'memory',
       },
     },
-  },
-  devtools: {
-    enabled: true,
   },
 })

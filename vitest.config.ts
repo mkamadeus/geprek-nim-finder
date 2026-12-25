@@ -1,5 +1,9 @@
 import { defineVitestConfig } from '@nuxt/test-utils/config'
 
 export default defineVitestConfig({
-  // any custom Vitest config you require
+  test: {
+    environment: 'nuxt',
+    // Include both unit tests and Nuxt-specific tests
+    include: ['tests/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
+  },
 })

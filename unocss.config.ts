@@ -1,10 +1,17 @@
-import { defineConfig, presetAttributify, presetIcons, presetTypography, presetUno, presetWebFonts } from 'unocss'
-import transformerDirectives from '@unocss/transformer-directives'
+import {
+  defineConfig,
+  presetAttributify,
+  presetIcons,
+  presetTypography,
+  presetWind3,
+  presetWebFonts,
+  transformerDirectives,
+} from 'unocss'
 
 export default defineConfig({
   presets: [
     presetAttributify(),
-    presetUno(),
+    presetWind3(),
     presetIcons(),
     presetTypography({
       cssExtend: {
@@ -22,10 +29,6 @@ export default defineConfig({
             weights: [400, 500, 600, 700, 800, 900],
             italic: true,
           },
-          // {
-          //   name: 'Noto Fonts',
-          //   weights: [100, 200, 300, 400, 500, 600, 700, 800]
-          // }
         ],
         body: [
           {
@@ -33,10 +36,6 @@ export default defineConfig({
             weights: [300, 400, 500, 600, 700, 800],
             italic: true,
           },
-          // {
-          //   name: 'Noto Fonts',
-          //   weights: [100, 200, 300, 400, 500, 600, 700, 800]
-          // }
         ],
         monospace: 'Ubuntu Mono',
       },
@@ -59,9 +58,7 @@ export default defineConfig({
       },
     },
   },
-  transformers: [
-    transformerDirectives(),
-  ],
+  transformers: [transformerDirectives()],
   content: {
     pipeline: {
       include: [/\.ts$/, /\.vue$/, /\.vue\?vue/],
