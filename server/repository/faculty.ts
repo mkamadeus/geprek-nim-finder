@@ -7,15 +7,17 @@ export async function setupFacultiesData() {
 
 async function fetchFaculties() {
   const response = await fetch(`${GEPREK_NIM_DATA_BASE_URL}/.merged/faculties.json`)
-  if (!response.ok)
-    throw new Error('Failed to fetch faculties data')
+  if (!response.ok) throw new Error('Failed to fetch faculties data')
 
-  const rawFaculties = await response.json() as { [key: string]: RawFaculty }
-  const faculties = Object.entries(rawFaculties).map(([_, faculty]) => ({
-    id: faculty.id,
-    name: faculty.name,
-    shortName: faculty.short_name,
-  } as Faculty))
+  const rawFaculties = (await response.json()) as { [key: string]: RawFaculty }
+  const faculties = Object.entries(rawFaculties).map(
+    ([_, faculty]) =>
+      ({
+        id: faculty.id,
+        name: faculty.name,
+        shortName: faculty.short_name,
+      }) as Faculty,
+  )
 
   return faculties
 }

@@ -1,10 +1,9 @@
-export async function useMajors() {
+export async function useMajors(facultyId?: MaybeRefOrGetter<FacultyID | undefined>) {
   const nuxtApp = useNuxtApp()
   const { data, error } = await useFetch<Record<string, Major>>('/api/major', {
     getCachedData(key) {
       return nuxtApp.payload.data[key] || nuxtApp.static.data[key]
     },
-    lazy: true,
     key: 'majors',
   })
   if (error.value) {
@@ -14,7 +13,15 @@ export async function useMajors() {
     })
   }
 
-  return data
+  // derive the filtered list, `data` is shared with every other user of this key
+  return computed(() => {
+    const faculty = toValue(facultyId)
+    if (!faculty || !data.value) return data.value
+
+    return Object.fromEntries(
+      Object.entries(data.value).filter(([_id, major]) => major.faculty === faculty),
+    )
+  })
 }
 
 export async function useMajor(id: MajorID) {
@@ -26,6 +33,6 @@ export async function useMajor(id: MajorID) {
     })
   }
 
-  const result = computed(() => (majors.value)?.[id] ?? null)
+  const result = computed(() => majors.value?.[id] ?? null)
   return result
 }

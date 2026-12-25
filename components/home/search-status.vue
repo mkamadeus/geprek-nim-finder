@@ -1,60 +1,55 @@
 <script setup lang="ts">
-// import { useSearch } from '~/stores/search';
-
 // const { t } = useI18n();
 const search = useSearch()
 
-// status
-const isIdle = computed(
-  () => !search.isLoading && search.result.length === 0 && search.query.length <= 2,
-)
-const isLoading = computed(() => search.isLoading)
-const isShowing = computed(
-  () => !search.isLoading && search.result.length !== 0,
-)
-const isNone = computed(
-  () => !search.isTyping && !search.isLoading && search.result.length === 0 && search.query.length > 2,
-)
+const status = computed(() => {
+  if (search.isLoading) return 'loading'
+  if (search.hasError) return 'error'
+  if (search.result.length !== 0) return 'showing'
+  if (!search.isSearchable) return 'idle'
+  return search.isTyping ? 'loading' : 'none'
+})
 </script>
 
 <template>
-  <!-- WHEN IDLE -->
-  <div mb-3>
+  <div
+    mb-3
+    role="status"
+  >
+    <!-- WHEN IDLE -->
     <div
-      v-if="isIdle"
+      v-if="status === 'idle'"
       text="center gray-400/70 xs"
       flex="~ col"
       items-center
       justify-center
       italic
     >
-      <!-- <NuxtImg
-        src="/svg/chicken.svg"
-        alt="geprek-icon"
-        w="10"
-        h="10"
-        mb-5
-        filter="~ grayscale-100"
-        text-center
-        opacity-20
-      /> -->
       <div>Hasil pencarian akan keluar di sini. v3.0.0-rc.</div>
       <div>
         Data kurang lengkap?
-        <NuxtLink underline="~ dotted" cursor-pointer to="https://github.com/mkamadeus">
+        <NuxtLink
+          underline="~ dotted"
+          cursor-pointer
+          to="https://github.com/mkamadeus"
+        >
           Hubungi pengembang.
         </NuxtLink>
       </div>
     </div>
     <!-- WHEN SHOWING -->
-    <div v-if="isShowing" text="center gray-400/70 xs" italic>
+    <div
+      v-else-if="status === 'showing'"
+      text="center gray-400/70 xs"
+      italic
+    >
       Menunjukkan {{ search.pagination.showing }}
       dari {{ search.pagination.total }}
       hasil.
     </div>
     <!-- WHEN NO RESULT -->
     <div
-      v-if="isNone"
+      v-else-if="status === 'none'"
       text="center gray-400/70 xs"
       flex="~ col"
       items-center
@@ -73,9 +68,21 @@ const isNone = computed(
         opacity-20
       />
     </div>
+    <!-- WHEN FAILED -->
+    <div
+      v-else-if="status === 'error'"
+      text="center gray-400/70 xs"
+      italic
+    >
+      Gagal memuat hasil. Coba lagi.
+    </div>
     <!-- WHEN LOADING -->
-    <div v-if="isLoading" text="center gray-400/70 xs" italic>
-      <div>Memuat...</div>
+    <div
+      v-else
+      text="center gray-400/70 xs"
+      italic
+    >
+      Memuat...
     </div>
   </div>
 </template>

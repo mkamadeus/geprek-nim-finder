@@ -1,105 +1,131 @@
 <script setup lang="ts">
-import { useSettings } from '~/stores/settings'
-
-// props
 interface Props {
-  student: Student
+  student: SearchResult
   isSpecial: boolean
 }
 
 const props = defineProps<Props>()
-const { showYear, useSBMYear } = useSettings()
+const settings = useSettings()
 
-const prefix = props.student.majorID?.slice(0, 3) ?? props.student.tpbID.slice(0, 3)
-const isUsingTPBId = !props.student.majorID
+// The list is keyed by student, so an instance never changes to another prefix
+const prefix = (props.student.majorID ?? props.student.tpbID).slice(0, 3)
 
-let majorName = ref('')
-if (isUsingTPBId) {
-  const faculty = await useFaculty(prefix as FacultyID)
-  majorName = ref(faculty.value?.name ?? '')
-}
-else {
-  const major = await useMajor(prefix as MajorID)
-  majorName = ref(major.value?.name ?? '')
-}
+// Not awaited at the top level: that would suspend the row and insert it without content
+// Some students without a majorID have a tpbID that starts with a major code, so look in both
+const origin = shallowRef<Ref<Major | Faculty | null>>()
+Promise.all([useMajor(prefix as MajorID), useFaculty(prefix as FacultyID)])
+  .then(([major, faculty]) => {
+    origin.value = major.value ? major : faculty
+  })
+  .catch(error => console.error('Failed to load major or faculty name:', error))
 
-const year
-    = computed(() => 2000
-    + Number.parseInt(props.student.tpbID.slice(3, 5)) // got from NIM
-    + (useSBMYear && ['190', '192', '197'].includes(prefix) ? 3 : 0))
+const originLabel = computed(() => {
+  // Year of admission, or of graduation for SBM if set
+  const admissionYear = 2000 + Number.parseInt(props.student.tpbID.slice(3, 5), 10)
+  const isShifted = settings.useSBMYear && ['190', '192', '197'].includes(prefix)
+  const year = settings.showYear ? `${admissionYear + (isShifted ? 3 : 0)}` : ''
 
-const clipboard = useClipboard()
-// const { t } = useI18n();
+  const entry = origin.value?.value
+  if (!entry) return year
+
+  switch (settings.majorMode) {
+    case 'SHORT':
+      return `${entry.shortName}${year}`
+    case 'BOTH':
+      return `${entry.name} (${entry.shortName}${year})`
+    default:
+      return `${entry.name} ${year}`.trim()
+  }
+})
+
+const { copyWithNotification } = useCopyNotification()
 </script>
 
 <template>
   <div
     bg="hover:gray-100/50 hover:dark:gray-700/50"
     p="y-1 x-2"
+    m="y-0.5"
+    min-h-13
     flex
-    cursor-pointer
     items-center
     justify-between
     rounded-lg
     space-x-2
   >
-    <div>
+    <div min-w-0>
       <div
         text="sm md:base dark:gray-200"
-        inline-flex
-        cursor-pointer
+        flex
         items-center
-        font-700
         font-medium
-        hover:animate-pulse
         space-x-2
-        title="Click to copy!"
       >
-        <span
-          :class="{ 'dark:text-yellow-200 text-yellow-500': isSpecial }"
-          @click="clipboard.copy(student.name || '')"
-        >{{ student.name }}</span>
-        <span
+        <button
+          type="button"
+          text-left
+          min-w-0
+          break-words
+          hover:animate-pulse
+          title="Klik untuk menyalin nama"
+          :class="{ 'dark:text-yellow-200 text-yellow-700': isSpecial }"
+          @click="copyWithNotification(student.name, 'Nama')"
+        >
+          <HighlightedText
+            :text="student.name"
+            :ranges="student.highlights.name"
+          />
+        </button>
+        <!-- A `text` attribute on a link sets HTMLAnchorElement.text and wipes its content -->
+        <NuxtLink
           v-if="isSpecial"
-          text="xs teal-500 dark:teal-300"
-          @click="$router.push('/help')"
-        ><div class="i-carbon-star-filled" /></span>
+          to="/help"
+          class="text-xs text-teal-500 dark:text-teal-300"
+          shrink-0
+          title="Kontributor"
+          aria-label="Kontributor"
+        >
+          <div class="i-carbon-star-filled" />
+        </NuxtLink>
       </div>
-      <div text="xs md:sm dark:gray-300" select-none font-300 italic>
-        {{ majorName }} {{ showYear ? `${year}` : '' }}
+      <div
+        text="xs md:sm dark:gray-300"
+        select-none
+        font-300
+        italic
+      >
+        {{ originLabel }}
       </div>
     </div>
-    <div>
-      <div
+    <div
+      text="xs md:sm gray-500 dark:gray-300"
+      flex="~ col"
+      shrink-0
+      select-none
+    >
+      <button
         v-if="student.majorID"
-        text="xs md:sm gray-500 dark:gray-300"
-        cursor-pointer
-        select-none
+        type="button"
         hover:animate-pulse
-        title="Click to copy!"
-        @click="clipboard.copy(student.majorID || '')"
+        title="Klik untuk menyalin NIM jurusan"
+        @click="copyWithNotification(student.majorID, 'NIM Jurusan')"
       >
-        {{ student.majorID }}
-      </div>
-      <div
-        text="xs md:sm gray-500 dark:gray-300"
-        cursor-pointer
-        select-none
+        <HighlightedText
+          :text="student.majorID"
+          :ranges="student.highlights.majorID"
+        />
+      </button>
+      <button
+        type="button"
         hover:animate-pulse
-        title="Click to copy!"
-        @click="clipboard.copy(student.tpbID)"
+        title="Klik untuk menyalin NIM TPB"
+        @click="copyWithNotification(student.tpbID, 'NIM TPB')"
       >
-        {{ student.tpbID }}
-      </div>
+        <HighlightedText
+          :text="student.tpbID"
+          :ranges="student.highlights.tpbID"
+        />
+      </button>
     </div>
   </div>
 </template>
-
-<style scoped>
-.golden {
-  background: linear-gradient(45deg, #c1af8b 22%, #ffeaad 40%, #b5a584 78%);
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-</style>

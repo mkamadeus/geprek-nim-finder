@@ -1,51 +1,65 @@
 <script setup lang="ts">
-// const directory = await useDirectory()
+const search = useSearch()
 
-// const faculties = Object.entries(directory.value!).map(([_, faculty]) => faculty.name)
-// const facultyIds = Object.entries(directory.value!).map(([facultyId]) => facultyId)
+const isOpen = ref(false)
+const faculty = ref<FacultyID>()
+const major = ref<MajorID>()
+const year = ref<string>()
 
 const faculties = await useFaculties()
-const facultyIds = computed(() => Object.keys(faculties.value!))
+const facultyOptions = computed(() => Object.values(faculties.value ?? {}))
 
-const majors = await useMajors()
-const majorIds = computed(() => Object.keys(majors.value!))
-
-const faculty = ref<string>('')
-const major = ref<string>('')
-const year = ref<string>('')
-
-watch(() => faculty.value, () => {
-  major.value = ''
-})
+const majors = await useMajors(faculty)
+const majorOptions = computed(() => Object.values(majors.value ?? {}))
 
 const years = ['2017', '2018', '2019', '2020', '2021', '2022', '2023']
+const yearValues = ['17', '18', '19', '20', '21', '22', '23']
 
-const search = useSearch()
-function onSubmit(e: Event) {
-  e.preventDefault()
-  search.addChip(`${major.value}-${year.value}`)
+// the major is optional: without one, the chip covers the whole faculty
+const chip = computed(() => {
+  if (!faculty.value || !year.value) return undefined
+  const code = major.value
+    ? majors.value?.[major.value]?.shortName
+    : faculties.value?.[faculty.value]?.shortName
+  return code && `${code}${year.value}`
+})
+
+watch(faculty, () => {
+  major.value = undefined
+})
+
+// start with an empty form every time
+watch(isOpen, () => {
+  if (!isOpen.value) return
+  faculty.value = undefined
+  year.value = undefined
+})
+
+function onSubmit() {
+  if (!chip.value) return
+  search.addChip(chip.value)
+  isOpen.value = false
 }
 </script>
 
 <template>
-  <DialogRoot>
-    <div h-10 w-10 aspect-ratio="1">
-      <DialogTrigger
-
-        bg="gray-200/70 dark:gray-700/70 hover:gray-200 hover:dark:gray-700"
-        transition="~ duration-150"
-        text="gray-500 dark:gray-500"
-
-        h-full
-        flex
-        items-center
-        rounded-full
-        p-3
-        space-x-1
-      >
-        <div class="i-carbon-settings-adjust" />
-      </DialogTrigger>
-    </div>
+  <DialogRoot v-model:open="isOpen">
+    <DialogTrigger
+      aria-label="Filter pencarian"
+      bg="gray-200/70 dark:gray-700/70 hover:gray-200 hover:dark:gray-700"
+      transition="~ duration-150"
+      text="gray-500 dark:gray-500"
+      outline="none focus-visible:2 focus-visible:teal-500"
+      h-10
+      w-10
+      flex
+      shrink-0
+      items-center
+      justify-center
+      rounded-2
+    >
+      <div class="i-carbon-settings-adjust" />
+    </DialogTrigger>
     <DialogPortal>
       <DialogOverlay
         fixed
@@ -60,10 +74,11 @@ function onSubmit(e: Event) {
         translate="x-[-50%] y-[-50%]"
         bg="white dark:gray-800"
         p="5"
-
+        font="body"
         fixed
         z-100
         w="90%"
+        overflow-y-auto
         rounded
         shadow
         focus:outline-none
@@ -79,46 +94,93 @@ function onSubmit(e: Event) {
         >
           Filter pencarian berdasarkan jurusan, angkatan, dan lain-lain.
         </DialogDescription>
-        <form mt-5>
-          <fieldset class="mb-[15px] items-center gap-5">
-            <label class="w-24" text="right sm gray-700 dark:gray-300" for="name">
-              Fakultas
-            </label>
-            <Dropdown v-model="faculty" placeholder="Pilih fakultas..." :options="faculties" :values="facultyIds" />
-          </fieldset>
-          <fieldset v-if="faculty" class="mb-[15px] items-center gap-5">
-            <label class="w-24" text="right sm gray-700 dark:gray-300" for="name">
-              Jurusan
-            </label>
-            <Dropdown v-model="major" placeholder="Pilih jurusan..." :options="majors" :values="majorIds" />
-          </fieldset>
-          <fieldset class="mb-[15px] items-center gap-5">
-            <label class="w-24" text="right sm gray-700 dark:gray-300" for="username"> Tahun </label>
-            <Dropdown v-model="year" placeholder="Pilih angkatan..." :options="years" :values="years" />
-          </fieldset>
-          <div class="mt-5 flex justify-end">
-            <DialogClose as-child>
-              <button
-                bg="teal-500 hover:teal-600"
-                text="white dark:"
-                h-10
-                inline-flex
-                items-center
-                justify-center
-                rounded-full
-                p="x-2"
-                focus:outline-none
-                shadow="none focus:~"
-                @click="onSubmit"
-              >
-                Tambahkan
-              </button>
-            </DialogClose>
+        <form
+          mt-5
+          space-y-4
+          @submit.prevent="onSubmit"
+        >
+          <label
+            block
+            space-y-1
+          >
+            <span
+              block
+              text="sm gray-700 dark:gray-300"
+            >Fakultas</span>
+            <Dropdown
+              v-model="faculty"
+              placeholder="Pilih fakultas..."
+              :options="facultyOptions.map(({ name }) => name)"
+              :values="facultyOptions.map(({ id }) => id)"
+            />
+          </label>
+          <label
+            v-if="faculty"
+            block
+            space-y-1
+          >
+            <span
+              block
+              text="sm gray-700 dark:gray-300"
+            >Jurusan (opsional)</span>
+            <Dropdown
+              :key="faculty"
+              v-model="major"
+              placeholder="Pilih jurusan..."
+              :options="majorOptions.map(({ name }) => name)"
+              :values="majorOptions.map(({ id }) => id)"
+            />
+          </label>
+          <label
+            block
+            space-y-1
+          >
+            <span
+              block
+              text="sm gray-700 dark:gray-300"
+            >Tahun</span>
+            <Dropdown
+              v-model="year"
+              placeholder="Pilih angkatan..."
+              :options="years"
+              :values="yearValues"
+            />
+          </label>
+          <div
+            flex="~"
+            justify-end
+          >
+            <button
+              type="submit"
+              :disabled="!chip"
+              bg="teal-500 enabled:hover:teal-600"
+              text="white"
+              outline="none focus-visible:2 focus-visible:offset-2 focus-visible:teal-500"
+              disabled:cursor-not-allowed
+              disabled:opacity-50
+              h-10
+              inline-flex
+              items-center
+              justify-center
+              rounded-full
+              p="x-5"
+            >
+              Tambahkan
+            </button>
           </div>
         </form>
         <DialogClose
-          class="absolute right-2 top-2 h-5 w-5 inline-flex appearance-none items-center justify-center rounded-full text-white hover:bg-green4 focus:shadow-[0_0_0_2px] focus:shadow-green7 focus:outline-none"
-          aria-label="Close"
+          aria-label="Tutup"
+          pos="absolute right-3 top-3"
+          text="gray-500 dark:gray-300"
+          bg="hover:gray-200 dark:hover:gray-700"
+          outline="none focus-visible:2 focus-visible:teal-500"
+          h-6
+          w-6
+          inline-flex
+          items-center
+          justify-center
+          rounded-full
         >
           <div class="i-carbon-close" />
         </DialogClose>

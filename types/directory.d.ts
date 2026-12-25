@@ -6,7 +6,7 @@ declare global {
     name: string
   }
 
-  interface Directory extends RawDirectory {}
+  type Directory = RawDirectory
 
   type DirectoryMapping = Record<FacultyID | MajorID, Directory>
 }

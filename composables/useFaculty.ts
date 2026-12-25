@@ -4,7 +4,6 @@ export async function useFaculties() {
     getCachedData(key) {
       return nuxtApp.payload.data[key] || nuxtApp.static.data[key]
     },
-    lazy: true,
     key: 'faculties',
   })
   if (error.value) {
@@ -26,6 +25,6 @@ export async function useFaculty(id: FacultyID) {
     })
   }
 
-  const result = computed(() => (faculties.value)?.[id] ?? null)
+  const result = computed(() => faculties.value?.[id] ?? null)
   return result
 }

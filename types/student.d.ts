@@ -7,7 +7,12 @@ declare global {
     majorID: `${MajorID}${number}` | null
   }
 
-  type RawStudent = ([string, NIM, NIM] | [string, NIM])
+  interface StudentWithYearData extends Student {
+    year: number
+    ageMultiplier: number
+  }
+
+  type RawStudent = [string, NIM, NIM] | [string, NIM]
 }
 
 export {}

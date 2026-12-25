@@ -8,10 +8,9 @@ export async function useDirectory() {
   })
 
   if (error.value || !data.value) {
-    throw createError({
-      statusCode: 502,
-      statusMessage: 'Directory data is not available',
-    })
+    console.warn('Directory data is not available, continuing without it')
+    // Return empty directory mapping instead of throwing error
+    return ref({} as DirectoryMapping)
   }
 
   return data

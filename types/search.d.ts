@@ -12,11 +12,18 @@ declare global {
     query: string
     page: number
     chips?: string[]
-    settings?: Settings
+    settings?: Partial<SearchConfig>
+  }
+
+  // start and end (exclusive) of a match in a text
+  type TextRange = [number, number]
+
+  interface SearchResult extends Student {
+    highlights: Record<'name' | 'tpbID' | 'majorID', TextRange[]>
   }
 
   interface SearchResponseBody {
-    results: Student[]
+    results: SearchResult[]
     metadata: {
       page: number
       totalPages: number
@@ -24,7 +31,9 @@ declare global {
     }
   }
 
-  type SearchConfig = Settings
+  interface SearchConfig extends Pick<Settings, 'yearLimit' | 'useSBMYear'> {
+    prioritizeNewerStudents?: boolean
+  }
 }
 
 export {}
