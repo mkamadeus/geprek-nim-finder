@@ -52,7 +52,7 @@ function tryExample(example: string) {
       gap-2
     >
       <span>
-        {{ search.pagination.total }} hasil<template v-if="search.pagination.showing < search.pagination.total">
+        <strong class="text-sm font-semibold text-primary">{{ search.pagination.total }}</strong> hasil<template v-if="search.pagination.showing < search.pagination.total">
           · menampilkan {{ search.pagination.showing }}
         </template>
       </span>
@@ -105,6 +105,7 @@ function tryExample(example: string) {
           type="button"
           variant="outline"
           size="xs"
+          class="border-primary/40 text-primary hover:bg-primary/10 hover:text-primary dark:border-primary/40 dark:bg-transparent dark:hover:bg-primary/10"
           @click="tryExample(example)"
         >
           {{ example }}

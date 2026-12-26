@@ -26,38 +26,34 @@ function setOrigins(origins: unknown) {
     :model-value="search.filters.origins"
     @update:model-value="setOrigins"
   >
-    <UiComboboxAnchor class="w-full sm:w-auto">
+    <UiComboboxAnchor class="w-auto">
       <UiComboboxTrigger
         as-child
         :aria-label="`Filter fakultas atau jurusan, ${count} dipilih`"
       >
         <UiButton
           type="button"
-          variant="outline"
-          class="w-full px-3 font-normal"
+          variant="ghost"
+          size="sm"
+          class="px-2 font-normal text-muted-foreground data-[state=open]:bg-accent"
+          :class="{ 'text-primary hover:text-primary': count > 0 }"
         >
           Jurusan
-          <UiBadge
-            v-if="count > 0"
-            variant="secondary"
-          >
-            {{ count }}
-          </UiBadge>
-          <span class="i-carbon-chevron-down ml-auto size-4 opacity-50" />
+          <span class="i-carbon-chevron-down size-4 opacity-50" />
         </UiButton>
       </UiComboboxTrigger>
     </UiComboboxAnchor>
     <UiComboboxList
       align="start"
-      class="w-80"
+      class="w-72"
     >
-      <UiComboboxInput placeholder="Cari fakultas atau jurusan..." />
+      <UiComboboxInput placeholder="Cari jurusan..." />
       <UiComboboxViewport>
         <UiComboboxEmpty>Tidak ditemukan.</UiComboboxEmpty>
         <UiComboboxGroup
           v-for="{ faculty, majors: items } in groups"
           :key="faculty.id"
-          :heading="faculty.name"
+          :heading="faculty.shortName"
         >
           <UiComboboxItem
             v-for="major in items"
@@ -67,7 +63,7 @@ function setOrigins(origins: unknown) {
           >
             {{ major.name }}
             <UiComboboxItemIndicator>
-              <span class="i-carbon-checkmark block size-4" />
+              <span class="i-carbon-checkmark block size-4 text-primary" />
             </UiComboboxItemIndicator>
           </UiComboboxItem>
           <!-- Last, so that Enter after typing a major's name picks the major -->
@@ -77,7 +73,7 @@ function setOrigins(origins: unknown) {
           >
             Semua {{ faculty.shortName }}
             <UiComboboxItemIndicator>
-              <span class="i-carbon-checkmark block size-4" />
+              <span class="i-carbon-checkmark block size-4 text-primary" />
             </UiComboboxItemIndicator>
           </UiComboboxItem>
         </UiComboboxGroup>

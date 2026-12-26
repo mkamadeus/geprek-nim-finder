@@ -50,7 +50,7 @@ const { copyWithNotification } = useCopyNotification()
 </script>
 
 <template>
-  <UiItem class="my-0.5 min-h-13 flex-nowrap justify-between gap-2 rounded-lg px-2 py-1 hover:bg-muted/50">
+  <UiItem class="my-0.5 min-h-13 flex-nowrap justify-between gap-2 rounded-lg px-2 py-1 hover:bg-primary/5">
     <UiItemContent class="min-w-0 gap-0">
       <UiItemTitle class="w-auto text-sm md:text-base">
         <button
@@ -72,7 +72,7 @@ const { copyWithNotification } = useCopyNotification()
           </span>
           <span
             aria-hidden="true"
-            class="i-carbon-copy size-3 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover/copy:opacity-100 group-focus-visible/copy:opacity-100"
+            class="i-carbon-copy size-3 shrink-0 text-primary opacity-0 transition-opacity group-hover/copy:opacity-100 group-focus-visible/copy:opacity-100"
           />
         </button>
         <!-- A `text` attribute on a link sets HTMLAnchorElement.text and wipes its content -->
@@ -109,7 +109,7 @@ const { copyWithNotification } = useCopyNotification()
         >
           <span
             aria-hidden="true"
-            class="i-carbon-copy size-3 shrink-0 opacity-0 transition-opacity group-hover/copy:opacity-100 group-focus-visible/copy:opacity-100"
+            class="i-carbon-copy size-3 shrink-0 text-primary opacity-0 transition-opacity group-hover/copy:opacity-100 group-focus-visible/copy:opacity-100"
           />
           <span>
             <HighlightedText
@@ -135,7 +135,7 @@ const { copyWithNotification } = useCopyNotification()
         >
           <span
             aria-hidden="true"
-            class="i-carbon-copy size-3 shrink-0 opacity-0 transition-opacity group-hover/copy:opacity-100 group-focus-visible/copy:opacity-100"
+            class="i-carbon-copy size-3 shrink-0 text-primary opacity-0 transition-opacity group-hover/copy:opacity-100 group-focus-visible/copy:opacity-100"
           />
           <span>
             <HighlightedText

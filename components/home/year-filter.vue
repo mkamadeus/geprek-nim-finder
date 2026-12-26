@@ -25,22 +25,12 @@ function setYears(years: unknown) {
     @update:model-value="setYears"
   >
     <UiSelectTrigger
-      class="w-full data-[placeholder]:text-foreground sm:w-auto"
+      size="sm"
+      class="border-transparent bg-transparent px-2 text-muted-foreground shadow-none hover:bg-accent hover:text-accent-foreground data-[state=open]:bg-accent dark:bg-transparent"
+      :class="{ 'text-primary hover:text-primary': count > 0 }"
       :aria-label="`Filter angkatan, ${count} dipilih`"
     >
-      <span
-        flex="~"
-        items-center
-        gap-2
-      >
-        Angkatan
-        <UiBadge
-          v-if="count > 0"
-          variant="secondary"
-        >
-          {{ count }}
-        </UiBadge>
-      </span>
+      Angkatan
     </UiSelectTrigger>
     <UiSelectContent class="max-h-[min(20rem,var(--reka-select-content-available-height))]">
       <UiSelectItem

@@ -50,11 +50,10 @@ const chips = computed<Chip[]>(() => {
         <UiTooltip :disabled="!chip.title">
           <UiTooltipTrigger as-child>
             <UiBadge
-              variant="secondary"
               as="button"
               type="button"
               :aria-label="`Hapus filter ${chip.label}`"
-              class="cursor-pointer rounded-lg py-1 font-semibold hover:bg-accent lg:text-sm"
+              class="cursor-pointer rounded-lg py-1 font-semibold hover:bg-primary/90 lg:text-sm"
               @click="chip.remove"
             >
               {{ chip.label }}

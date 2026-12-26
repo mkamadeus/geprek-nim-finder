@@ -69,7 +69,7 @@ useEventListener('keydown', onKeydown)
     <HomeSearchFilter>
       <UiInputGroup class="h-10 rounded-lg">
         <UiInputGroupAddon>
-          <span class="i-carbon-search size-4" />
+          <span class="i-carbon-search size-4 text-primary" />
         </UiInputGroupAddon>
         <UiInputGroupInput
           ref="searchInput"

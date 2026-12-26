@@ -18,7 +18,8 @@ const majors = await useMajors()
         <UiButton
           type="button"
           variant="outline"
-          class="group/filter h-10 rounded-lg px-3 font-normal data-[state=open]:bg-accent"
+          class="group/filter h-10 rounded-lg px-3 font-normal data-[state=open]:border-primary/50 data-[state=open]:bg-primary/10 data-[state=open]:text-primary dark:data-[state=open]:bg-primary/10"
+          :class="{ 'border-primary/50 text-primary dark:border-primary/50': search.filterCount > 0 }"
           :aria-label="`Filter, ${search.filterCount} dipilih`"
         >
           <span class="i-carbon-settings-adjust size-4" />
@@ -29,10 +30,9 @@ const majors = await useMajors()
     </div>
     <UiCollapsibleContent>
       <div
-        grid="~ cols-2"
-        gap-2
-        pt-3
-        sm:flex
+        flex="~"
+        gap-1
+        pt-2
       >
         <HomeOriginFilter
           :faculties="faculties ?? {}"
