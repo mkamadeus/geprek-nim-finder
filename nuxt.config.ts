@@ -1,6 +1,5 @@
 export default defineNuxtConfig({
   modules: [
-    '@nuxt/image',
     '@pinia/nuxt',
     'pinia-plugin-persistedstate/nuxt',
     '@vueuse/nuxt',
@@ -68,10 +67,9 @@ export default defineNuxtConfig({
   //   ]
   // },
   nitro: {
-    storage: {
-      cache: {
-        driver: 'memory',
-      },
+    prerender: {
+      // Write help.html instead of help/index.html, which Pages would redirect to /help/
+      autoSubfolderIndex: false,
     },
   },
 })

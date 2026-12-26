@@ -1,11 +1,17 @@
+import { fetchFaculties } from '~/search/data'
+
+// Fetched while prerendering, browsers read it from the page payload
 export async function useFaculties() {
   const nuxtApp = useNuxtApp()
-  const { data, error } = await useFetch<Record<string, Faculty>>('/api/faculty', {
-    getCachedData(key) {
-      return nuxtApp.payload.data[key] || nuxtApp.static.data[key]
+  const { data, error } = await useAsyncData<Record<string, Faculty>>(
+    'faculties',
+    async () => Object.fromEntries((await fetchFaculties()).map(faculty => [faculty.id, faculty])),
+    {
+      getCachedData(key) {
+        return nuxtApp.payload.data[key] || nuxtApp.static.data[key]
+      },
     },
-    key: 'faculties',
-  })
+  )
   if (error.value) {
     throw createError({
       statusCode: 502,

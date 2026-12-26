@@ -4,7 +4,7 @@
 
 Search ITB (Institut Teknologi Bandung) students by name, NIM, or faculty/major code and year. The interface is in Indonesian.
 
-This is v3, a rewrite of the React + Vite v2 as a Nuxt 4 app. Search now runs on the server instead of in the browser.
+This is v3, a rewrite of the React + Vite v2 as a Nuxt 4 app. It is a static site: search runs entirely in the browser.
 
 ## Getting started
 
@@ -18,7 +18,7 @@ pnpm install
 pnpm dev
 ```
 
-Open <http://localhost:3000>. There are no environment variables to set, but the server downloads its data from jsDelivr each time it starts, so it needs internet access.
+Open <http://localhost:3000>. There are no environment variables to set, but the app and the build download their data from jsDelivr, so you need internet access.
 
 ## Searching
 
@@ -36,10 +36,10 @@ The filter button adds chips such as `IF18`, which narrow the results or work on
 | Command | Does |
 | --- | --- |
 | `pnpm dev` | Starts the dev server |
-| `pnpm build` | Builds for production into `.output/` |
-| `pnpm preview` | Serves the production build |
+| `pnpm build` | Generates the static site into `dist/` |
+| `pnpm preview` | Serves `dist/` locally with Wrangler, as Cloudflare Pages would |
 | `pnpm lint` / `pnpm lint:fix` | Runs ESLint, which also handles formatting |
-| `pnpm type-check` | Type-checks the app and server |
+| `pnpm type-check` | Type-checks the app |
 | `pnpm test` / `pnpm test:watch` | Runs the Vitest tests |
 
 `pnpm install` sets up a pre-commit hook that runs ESLint. CI runs lint, type-check, and tests on pull requests to `main`.
@@ -53,16 +53,21 @@ The filter button adds chips such as `IF18`, which narrow the results or work on
 
 ## Data
 
-Student, faculty, and major data comes from [geprek-nim-data](https://github.com/mkamadeus/geprek-nim-data), pinned to a tag in `server/repository/constants.ts`. The app loads admission years 2013 to 2023 into memory; there is no database.
+Student, faculty, and major data comes from [geprek-nim-data](https://github.com/mkamadeus/geprek-nim-data), pinned to a tag in `search/constants.ts`. The home page downloads admission years 2013 to 2023 (about 600 kB compressed) into a Web Worker, which searches them in memory. Faculties and majors are built into the pages.
 
 ## Deployment
 
-`pnpm build` produces a Node server, started with `node .output/server/index.mjs`. Static hosting won't work, because search needs the server. Build on the same OS and architecture you deploy to, since the output includes native `sharp` binaries.
+The site is built for [Cloudflare Pages](https://pages.cloudflare.com):
+
+- **Build command:** `pnpm build`
+- **Output directory:** `dist`
+- **Environment variable:** `PNPM_VERSION`, set to the version in `package.json`
+
+The Node.js version comes from `.node-version`.
 
 ## More documentation
 
 - [docs/search.md](docs/search.md): how search works, and its known gaps
-- [docs/api.md](docs/api.md): HTTP endpoints
 - [docs/rfc/001-offline-search.md](docs/rfc/001-offline-search.md): the original v2 scoring design, kept for history
 - [AGENTS.md](AGENTS.md): conventions for coding agents and contributors
 

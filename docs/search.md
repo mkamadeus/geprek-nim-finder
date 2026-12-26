@@ -1,12 +1,14 @@
 # Search
 
-Search runs on the server, in `server/utils/searchEngine.ts`. `server/plugins/db.ts` builds the engine once at startup, and `server/api/search.ts` adds paging and a 5-minute cache.
+Search runs in the browser, in a Web Worker so that it never blocks the page. `search/engine.ts` does the matching and ranking. `search/service.ts` downloads the data, builds the engine once, and adds paging. The page talks to the worker through `search/client.ts`.
+
+The download starts when the home page opens. A search made before it finishes waits for it. If it fails, the search shows an error and the next one tries again.
 
 ## From keystroke to results
 
 1. The search bar waits 500 ms after the last keystroke, then searches if the query has at least 2 characters or a chip is set.
 2. Adding or removing a chip, or changing a setting that affects search, searches again at once.
-3. The server returns 10 results per page. "Geprek lagi!" loads the next page with the same query, chips, and settings.
+3. The worker returns 10 results per page. "Geprek lagi!" loads the next page with the same query, chips, and settings.
 
 ## What a query means
 
@@ -23,7 +25,7 @@ Case, accents, and punctuation are ignored. Only the first 8 distinct words and 
 
 ## Matching names
 
-[Fuse.js](https://www.fusejs.io) does the fuzzy matching. It runs over the distinct words that occur in names (about 36,000) rather than over full names (about 45,000). That was roughly twice as fast when measured, and it makes word order irrelevant.
+Each query word is compared with the distinct words that occur in names (about 36,000) rather than with full names (about 45,000). That is faster, and it makes word order irrelevant. Plain text comparison finds the first three kinds of match below. [Fuse.js](https://www.fusejs.io) then does the fuzzy matching.
 
 | Match | Example for `budi` | Score |
 | --- | --- | --- |
@@ -32,7 +34,7 @@ Case, accents, and punctuation are ignored. Only the first 8 distinct words and 
 | Inside a word | Setiabudi | 0.8 |
 | Fuzzy | Bodi | Up to 0.7, less for each typo |
 
-Fuse alone is too generous with short names: it also matches `budi` to "Yudistira". A fuzzy match therefore has to start with the same letter and be about as long as the query word: within 1 character for words of up to 5 letters, and within 2 for longer ones. Words of 1 to 3 letters only match the start of a word.
+Fuse alone is too generous with short names: it also matches `budi` to "Yudistira". A fuzzy match therefore has to start with the same letter and be about as long as the query word: within 1 character for words of up to 5 letters, and within 2 for longer ones. Only words within these limits are given to Fuse, which also keeps it fast on phones. Words of 1 to 3 letters only match the start of a word.
 
 ## Highlighting
 

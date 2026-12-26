@@ -1,11 +1,16 @@
 <script setup lang="ts">
+import { preloadSearch } from '~/search/client'
+
 const search = useSearch()
 
 // debounce query
 const searchDebounced = useDebounceFn(() => search.search(), 500)
 
-// run the query restored from the previous visit
-onMounted(() => search.restore())
+onMounted(() => {
+  preloadSearch()
+  // run the query restored from the previous visit
+  search.restore()
+})
 
 // const { t } = useI18n();
 </script>

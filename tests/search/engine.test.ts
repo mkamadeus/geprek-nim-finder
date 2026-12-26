@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createSearchEngine } from '~/server/utils/searchEngine'
+import { createSearchEngine } from '~/search/engine'
 
 const CODES = { 'EL': '132', 'IF': '135', 'MB': '190', 'SITH-S': '161', 'STEI-R': '165' }
 

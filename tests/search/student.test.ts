@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 
 // Import the functions we want to test using Nuxt's path resolution
-import { getStudentYear, calculateAgeMultiplier, getStudentWithYearData } from '~/server/repository/student'
+import { getStudentYear, calculateAgeMultiplier, getStudentWithYearData } from '~/search/student'
 
 describe('Student Repository - Year-based Functions', () => {
   beforeEach(() => {

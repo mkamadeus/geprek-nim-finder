@@ -1,11 +1,17 @@
+import { fetchMajors } from '~/search/data'
+
+// Fetched while prerendering, browsers read it from the page payload
 export async function useMajors(facultyId?: MaybeRefOrGetter<FacultyID | undefined>) {
   const nuxtApp = useNuxtApp()
-  const { data, error } = await useFetch<Record<string, Major>>('/api/major', {
-    getCachedData(key) {
-      return nuxtApp.payload.data[key] || nuxtApp.static.data[key]
+  const { data, error } = await useAsyncData<Record<string, Major>>(
+    'majors',
+    async () => Object.fromEntries((await fetchMajors()).map(major => [major.id, major])),
+    {
+      getCachedData(key) {
+        return nuxtApp.payload.data[key] || nuxtApp.static.data[key]
+      },
     },
-    key: 'majors',
-  })
+  )
   if (error.value) {
     throw createError({
       statusCode: 502,

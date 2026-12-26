@@ -6,9 +6,10 @@ try {
   await Promise.all([
     useFaculties(),
     useMajors(),
-    useDirectory(),
   ])
 } catch (error) {
+  // fail the build instead of publishing a site with an empty filter
+  if (import.meta.prerender) throw error
   console.error('Failed to load initial data:', error)
 }
 </script>

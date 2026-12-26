@@ -1,3 +1,5 @@
+import { searchStudents } from '~/search/client'
+
 const MIN_QUERY_LENGTH = 2
 
 export const useSearch = defineStore('search', () => {
@@ -47,16 +49,14 @@ export const useSearch = defineStore('search', () => {
     hasError.value = false
 
     try {
-      const { results, metadata } = await $fetch<SearchResponseBody>('/api/search', {
-        method: 'POST',
-        body: {
-          query: query.value,
-          page,
-          chips: chips.value,
-          settings: {
-            yearLimit: settings.yearLimit,
-            useSBMYear: settings.useSBMYear,
-          },
+      const { results, metadata } = await searchStudents({
+        query: query.value,
+        page,
+        // a copy, because reactive arrays can't be sent to the worker
+        chips: [...chips.value],
+        settings: {
+          yearLimit: settings.yearLimit,
+          useSBMYear: settings.useSBMYear,
         },
       })
       if (request !== latestRequest) return
@@ -100,7 +100,7 @@ export const useSearch = defineStore('search', () => {
     await search()
   }
 
-  // the server can't read localStorage, so only call this once the page is mounted
+  // prerendering can't read localStorage, so only call this once the page is mounted
   async function restore() {
     if (!query.value) query.value = savedQuery.value
     if (isTyping.value || result.value.length === 0) await search()

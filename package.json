@@ -8,8 +8,8 @@
   },
   "scripts": {
     "dev": "nuxt dev",
-    "build": "nuxt build",
-    "preview": "nuxt preview",
+    "build": "nuxt generate --target cloudflare_pages_static",
+    "preview": "npx --yes wrangler@4 pages dev dist",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "type-check": "nuxt typecheck",
@@ -22,7 +22,6 @@
     "@iconify-json/carbon": "^1.2.30",
     "@intlify/unplugin-vue-i18n": "^11.2.10",
     "@nuxt/eslint-config": "^1.17.0",
-    "@nuxt/image": "^2.2.1",
     "@nuxt/test-utils": "^4.5.0",
     "@nuxtjs/color-mode": "^4.2.0",
     "@nuxtjs/i18n": "^10.8.0",

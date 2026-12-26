@@ -1,5 +1,5 @@
 import Fuse from 'fuse.js'
-import { calculateAgeMultiplier, getStudentYear } from '../repository/student'
+import { calculateAgeMultiplier, getStudentYear } from './student'
 
 // Words shorter than this only match the start of a name, anything looser matches almost everyone
 const MIN_FUZZY_LENGTH = 4
@@ -81,12 +81,6 @@ export function createSearchEngine(
     }
   })
   const vocabulary = [...wordIndices.keys()]
-  const fuse = new Fuse(vocabulary, {
-    includeScore: true,
-    ignoreFieldNorm: true,
-    shouldSort: false,
-    threshold: 0.3,
-  })
 
   function parse(query: string, useSBMYear?: boolean): ParsedQuery {
     const prefixes: string[] = []
@@ -132,20 +126,28 @@ export function createSearchEngine(
     }
 
     const maxLengthDifference = token.length < 6 ? 1 : 2
-    for (const { item: word, refIndex, score = 0 } of fuse.search(token)) {
-      if (word === token) {
-        scores[refIndex] = EXACT
-      } else if (word.startsWith(token)) {
-        scores[refIndex] = STARTS_WITH
-      } else if (word.includes(token)) {
-        scores[refIndex] = CONTAINS
-      } else if (
-        // without these, "budi" also finds "yudistira"
+    // Fuse is slow, so only give it words that could count as a typo:
+    // without these limits, "budi" also finds "yudistira"
+    const candidates: { word: string, index: number }[] = []
+    vocabulary.forEach((word, index) => {
+      if (word === token) scores[index] = EXACT
+      else if (word.startsWith(token)) scores[index] = STARTS_WITH
+      else if (word.includes(token)) scores[index] = CONTAINS
+      else if (
         word[0] === token[0]
         && Math.abs(word.length - token.length) <= maxLengthDifference
-      ) {
-        scores[refIndex] = FUZZY * (1 - score)
-      }
+      ) candidates.push({ word, index })
+    })
+
+    const fuse = new Fuse(candidates, {
+      keys: ['word'],
+      includeScore: true,
+      ignoreFieldNorm: true,
+      shouldSort: false,
+      threshold: 0.3,
+    })
+    for (const { item, score = 0 } of fuse.search(token)) {
+      scores[item.index] = FUZZY * (1 - score)
     }
     return scores
   }
@@ -297,16 +299,4 @@ function hasPrefix({ tpbID, majorID }: Student, prefixes: string[]): boolean {
 function compareNames(a: string, b: string): number {
   if (a === b) return 0
   return a < b ? -1 : 1
-}
-
-// Built once by the db plugin, before any API request is served
-let engine: SearchEngine | undefined
-
-export function setSearchEngine(value: SearchEngine): void {
-  engine = value
-}
-
-export function getSearchEngine(): SearchEngine {
-  if (!engine) throw new Error('Search engine is not ready')
-  return engine
 }

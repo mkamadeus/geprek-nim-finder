@@ -28,16 +28,6 @@ declare global {
     name: string
     locales: unknown
   }
-
-  type FacultyDirectory = Record<FacultyID, FacultyDirectoryEntry>
-  interface FacultyDirectoryEntry {
-    facultyName: string
-    facultyMajors: Record<MajorID, string>
-  }
-  interface RawFacultyDirectoryEntry {
-    faculty_name: string
-    faculty_majors: Record<MajorID, string>
-  }
 }
 
 export {}

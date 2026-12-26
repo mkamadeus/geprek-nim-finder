@@ -8,6 +8,7 @@ node_modules
 .cache
 .data
 dist
+.wrangler
 
 # Tests
 coverage

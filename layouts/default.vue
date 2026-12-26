@@ -9,18 +9,21 @@ const geprek = [
   'Ayam Geprek Koplak',
 ]
 
-// randomize geprek; useState keeps the server's pick during hydration
-const geprekIndex = useState('layout.geprekIndex', () => Math.floor(Math.random() * geprek.length))
+// randomize geprek once mounted, a pick made while prerendering would be the same for everyone
+const geprekIndex = ref(0)
+onMounted(() => {
+  geprekIndex.value = Math.floor(Math.random() * geprek.length)
+})
 
 interface NavigationHeader {
   title: string
   subtitle: string
 }
 
-const home: NavigationHeader = {
+const home = computed<NavigationHeader>(() => ({
   title: 'Geprek ITB NIM Finder',
   subtitle: `Digeprek oleh ${geprek[geprekIndex.value]}.`,
-}
+}))
 
 const navigations: Record<string, NavigationHeader> = {
   help: {
@@ -34,7 +37,7 @@ const navigations: Record<string, NavigationHeader> = {
 }
 
 const route = useRoute()
-const navHeader = computed(() => navigations[String(route.name)] ?? home)
+const navHeader = computed(() => navigations[String(route.name)] ?? home.value)
 </script>
 
 <template>

@@ -58,7 +58,7 @@ const status = computed(() => {
       space-y-2
     >
       <div>Tidak ditemukan apa-apa. Geprek lagi?</div>
-      <NuxtImg
+      <img
         src="/svg/chicken.svg"
         alt="geprek-icon"
         w="10"
@@ -66,7 +66,7 @@ const status = computed(() => {
         filter="~ grayscale-100"
         text-center
         opacity-20
-      />
+      >
     </div>
     <!-- WHEN FAILED -->
     <div
