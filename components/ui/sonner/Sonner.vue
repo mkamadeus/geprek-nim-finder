@@ -9,17 +9,18 @@ const props = defineProps<ToasterProps>()
   <Sonner
     :class="cn('toaster group', props.class)"
     :style="{
-      '--normal-bg': 'var(--primary)',
-      '--normal-text': 'var(--primary-foreground)',
-      '--normal-border': 'var(--primary)',
+      '--normal-bg': 'var(--popover)',
+      '--normal-text': 'var(--popover-foreground)',
+      '--normal-border': 'var(--border)',
       '--border-radius': 'var(--radius)',
+      'fontFamily': 'inherit',
     }"
     v-bind="props"
   >
     <template #success-icon>
       <span
         aria-hidden="true"
-        class="i-carbon-checkmark block size-4"
+        class="i-carbon-checkmark block size-4 text-primary"
       />
     </template>
     <template #info-icon>
@@ -37,7 +38,7 @@ const props = defineProps<ToasterProps>()
     <template #error-icon>
       <span
         aria-hidden="true"
-        class="i-carbon-warning block size-4"
+        class="i-carbon-warning block size-4 text-destructive"
       />
     </template>
     <template #loading-icon>

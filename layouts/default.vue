@@ -36,6 +36,7 @@ const navigations: Record<string, NavigationHeader> = {
   },
 }
 
+const colorMode = useColorMode()
 const route = useRoute()
 const navHeader = computed(() => navigations[String(route.name)] ?? home.value)
 </script>
@@ -63,10 +64,9 @@ const navHeader = computed(() => navigations[String(route.name)] ?? home.value)
     <!-- Copy Notifications -->
     <ClientOnly>
       <UiSonner
-        position="top-right"
+        :theme="colorMode.value === 'dark' ? 'dark' : 'light'"
+        position="bottom-center"
         :duration="3000"
-        close-button
-        :toast-options="{ closeButtonAriaLabel: 'Tutup notifikasi' }"
         container-aria-label="Notifikasi"
       />
     </ClientOnly>
