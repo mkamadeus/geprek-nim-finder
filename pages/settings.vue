@@ -8,6 +8,11 @@ const majorModes: { value: MajorMode, label: string }[] = [
   { value: 'BOTH', label: 'Keduanya' },
 ]
 
+// Clicking the active option emits undefined, but one always stays selected
+function setMajorMode(value: unknown) {
+  if (value) settings.majorMode = value as MajorMode
+}
+
 // const { t, locale } = useI18n();
 
 // const locale = useLocalStorage('geprek-locale', 'id')
@@ -69,31 +74,30 @@ const majorModes: { value: MajorMode, label: string }[] = [
       <!-- MAJOR MODE SETTINGS -->
       <UiField orientation="responsive">
         <UiFieldContent>
-          <UiFieldLabel for="major-mode">
+          <UiFieldTitle id="major-mode-label">
             Tampilan jurusan/fakultas
-          </UiFieldLabel>
+          </UiFieldTitle>
           <UiFieldDescription id="major-mode-description">
             Tampilkan nama panjang, singkatan, atau keduanya untuk jurusan/fakultas.
           </UiFieldDescription>
         </UiFieldContent>
-        <UiSelect v-model="settings.majorMode">
-          <UiSelectTrigger
-            id="major-mode"
-            class="@md/field-group:min-w-40"
-            aria-describedby="major-mode-description"
+        <UiToggleGroup
+          type="single"
+          variant="outline"
+          aria-labelledby="major-mode-label"
+          aria-describedby="major-mode-description"
+          :model-value="settings.majorMode"
+          @update:model-value="setMajorMode"
+        >
+          <UiToggleGroupItem
+            v-for="{ value, label } in majorModes"
+            :key="value"
+            :value="value"
+            class="flex-1"
           >
-            <UiSelectValue />
-          </UiSelectTrigger>
-          <UiSelectContent>
-            <UiSelectItem
-              v-for="{ value, label } in majorModes"
-              :key="value"
-              :value="value"
-            >
-              {{ label }}
-            </UiSelectItem>
-          </UiSelectContent>
-        </UiSelect>
+            {{ label }}
+          </UiToggleGroupItem>
+        </UiToggleGroup>
       </UiField>
       <!-- SHOW YEAR SETTINGS -->
       <UiField orientation="horizontal">
