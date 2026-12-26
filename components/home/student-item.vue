@@ -91,60 +91,44 @@ const { copyWithNotification } = useCopyNotification()
         {{ originLabel }}
       </UiItemDescription>
     </UiItemContent>
-    <UiItemActions class="shrink-0 flex-col items-end gap-0 text-xs text-muted-foreground select-none md:text-sm">
-      <div
+    <!-- The NIM in use stands out, the one from the first year is only secondary once there is a major -->
+    <UiItemActions class="shrink-0 flex-col items-end gap-0 text-sm select-none md:text-base">
+      <button
         v-if="student.majorID"
-        flex="~"
-        items-center
-        gap-2
+        type="button"
+        class="group/copy inline-flex items-center gap-1"
+        title="Klik untuk menyalin NIM jurusan"
+        @click="copyWithNotification(student.majorID, 'NIM Jurusan')"
       >
         <span
-          text-xs
-        >Jurusan</span>
-        <button
-          type="button"
-          class="group/copy inline-flex items-center gap-1"
-          title="Klik untuk menyalin NIM jurusan"
-          @click="copyWithNotification(student.majorID, 'NIM Jurusan')"
-        >
-          <span
-            aria-hidden="true"
-            class="i-carbon-copy size-3 shrink-0 text-primary opacity-0 transition-opacity group-hover/copy:opacity-100 group-focus-visible/copy:opacity-100"
+          aria-hidden="true"
+          class="i-carbon-copy size-3 shrink-0 text-primary opacity-0 transition-opacity group-hover/copy:opacity-100 group-focus-visible/copy:opacity-100"
+        />
+        <span>
+          <HighlightedText
+            :text="student.majorID"
+            :ranges="highlights.majorID"
           />
-          <span>
-            <HighlightedText
-              :text="student.majorID"
-              :ranges="highlights.majorID"
-            />
-          </span>
-        </button>
-      </div>
-      <div
-        flex="~"
-        items-center
-        gap-2
+        </span>
+      </button>
+      <button
+        type="button"
+        class="group/copy inline-flex items-center gap-1"
+        :class="{ 'text-xs text-muted-foreground md:text-sm': student.majorID }"
+        title="Klik untuk menyalin NIM TPB"
+        @click="copyWithNotification(student.tpbID, 'NIM TPB')"
       >
         <span
-          text-xs
-        >TPB</span>
-        <button
-          type="button"
-          class="group/copy inline-flex items-center gap-1"
-          title="Klik untuk menyalin NIM TPB"
-          @click="copyWithNotification(student.tpbID, 'NIM TPB')"
-        >
-          <span
-            aria-hidden="true"
-            class="i-carbon-copy size-3 shrink-0 text-primary opacity-0 transition-opacity group-hover/copy:opacity-100 group-focus-visible/copy:opacity-100"
+          aria-hidden="true"
+          class="i-carbon-copy size-3 shrink-0 text-primary opacity-0 transition-opacity group-hover/copy:opacity-100 group-focus-visible/copy:opacity-100"
+        />
+        <span>
+          <HighlightedText
+            :text="student.tpbID"
+            :ranges="highlights.tpbID"
           />
-          <span>
-            <HighlightedText
-              :text="student.tpbID"
-              :ranges="highlights.tpbID"
-            />
-          </span>
-        </button>
-      </div>
+        </span>
+      </button>
     </UiItemActions>
   </UiItem>
 </template>
