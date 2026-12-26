@@ -40,12 +40,14 @@ function tryExample(example: string) {
   <div
     mb-3
     role="status"
+    aria-atomic="false"
   >
     <!-- WHEN SHOWING -->
     <div
       v-if="status === 'showing'"
       text="muted-foreground xs"
       flex="~"
+      min-h-8
       items-center
       gap-2
     >
@@ -58,6 +60,13 @@ function tryExample(example: string) {
         v-if="search.isLoading"
         class="size-3.5"
       />
+      <div
+        flex="~"
+        ml-auto
+      >
+        <HomeSearchSort />
+        <HomeSearchShare />
+      </div>
     </div>
     <!-- WHEN FAILED -->
     <UiEmpty

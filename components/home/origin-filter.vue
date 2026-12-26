@@ -2,10 +2,9 @@
 interface Props {
   faculties: Record<string, Faculty>
   majors: Record<string, Major>
-  isFullWidth?: boolean
 }
 
-// Don't await in here: async setup inside a drawer would suspend the page
+// Don't await in here: async setup would suspend the page when the filters open
 const props = defineProps<Props>()
 const search = useSearch()
 
@@ -27,7 +26,7 @@ function setOrigins(origins: unknown) {
     :model-value="search.filters.origins"
     @update:model-value="setOrigins"
   >
-    <UiComboboxAnchor :class="isFullWidth ? 'w-full' : 'w-auto'">
+    <UiComboboxAnchor class="w-full sm:w-auto">
       <UiComboboxTrigger
         as-child
         :aria-label="`Filter fakultas atau jurusan, ${count} dipilih`"
@@ -35,8 +34,7 @@ function setOrigins(origins: unknown) {
         <UiButton
           type="button"
           variant="outline"
-          class="px-3 font-normal"
-          :class="{ 'w-full': isFullWidth }"
+          class="w-full px-3 font-normal"
         >
           Jurusan
           <UiBadge
@@ -51,7 +49,7 @@ function setOrigins(origins: unknown) {
     </UiComboboxAnchor>
     <UiComboboxList
       align="start"
-      :class="isFullWidth ? 'w-(--reka-combobox-trigger-width)' : 'w-80'"
+      class="w-80"
     >
       <UiComboboxInput placeholder="Cari fakultas atau jurusan..." />
       <UiComboboxViewport>

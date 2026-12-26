@@ -61,62 +61,47 @@ useEventListener('keydown', onKeydown)
 <template>
   <form
     flex="~ col"
-    mb-2
+    mb-4
     w-full
-    space-y-2
+    gap-3
     @submit.prevent="search.search()"
   >
-    <UiInputGroup class="h-10 rounded-lg">
-      <UiInputGroupAddon>
-        <span class="i-carbon-search size-4" />
-      </UiInputGroupAddon>
-      <UiInputGroupInput
-        ref="searchInput"
-        v-model="search.query"
-        autofocus
-        placeholder="Ketik nama, NIM, atau kode jurusan..."
-        aria-label="Cari mahasiswa"
-        @input="search.isTyping = true; searchDebounced()"
-        @keydown.esc="onEscape"
-      />
-      <UiInputGroupAddon
-        v-if="search.query"
-        align="inline-end"
-      >
-        <UiInputGroupButton
-          type="button"
-          size="icon-xs"
-          aria-label="Hapus teks pencarian"
-          @click="clearQuery"
+    <HomeSearchFilter>
+      <UiInputGroup class="h-10 rounded-lg">
+        <UiInputGroupAddon>
+          <span class="i-carbon-search size-4" />
+        </UiInputGroupAddon>
+        <UiInputGroupInput
+          ref="searchInput"
+          v-model="search.query"
+          autofocus
+          placeholder="Nama, NIM, atau kode jurusan..."
+          aria-label="Cari mahasiswa"
+          @input="search.isTyping = true; searchDebounced()"
+          @keydown.esc="onEscape"
+        />
+        <UiInputGroupAddon
+          v-if="search.query"
+          align="inline-end"
         >
-          <span class="i-carbon-close size-4" />
-        </UiInputGroupButton>
-      </UiInputGroupAddon>
-      <UiInputGroupAddon
-        v-else
-        align="inline-end"
-        class="hidden md:flex md:group-focus-within/input-group:hidden"
-      >
-        <UiKbd>/</UiKbd>
-      </UiInputGroupAddon>
-    </UiInputGroup>
-    <!-- TOOLBAR -->
-    <div
-      flex="~ wrap"
-      items-center
-      gap-2
-    >
-      <HomeSearchFilter />
-      <div
-        flex="~"
-        items-center
-        gap-2
-        ml-auto
-      >
-        <HomeSearchSort />
-        <HomeSearchShare />
-      </div>
-    </div>
+          <UiInputGroupButton
+            type="button"
+            size="icon-xs"
+            aria-label="Hapus teks pencarian"
+            @click="clearQuery"
+          >
+            <span class="i-carbon-close size-4" />
+          </UiInputGroupButton>
+        </UiInputGroupAddon>
+        <UiInputGroupAddon
+          v-else
+          align="inline-end"
+          class="hidden md:flex md:group-focus-within/input-group:hidden"
+        >
+          <UiKbd>/</UiKbd>
+        </UiInputGroupAddon>
+      </UiInputGroup>
+    </HomeSearchFilter>
     <HomeSearchChips />
   </form>
 </template>

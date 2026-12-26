@@ -25,9 +25,9 @@ async function share() {
 <template>
   <UiButton
     type="button"
-    variant="outline"
-    class="px-3 font-normal"
-    :disabled="!search.isSearchable"
+    variant="ghost"
+    size="sm"
+    class="px-2 text-xs font-normal"
     @click="share"
   >
     <span class="i-carbon-share size-4" />

@@ -1,11 +1,6 @@
 <script setup lang="ts">
 import { ADMISSION_YEARS, SBM_YEAR_OFFSET } from '~/search/constants'
 
-interface Props {
-  isFullWidth?: boolean
-}
-
-defineProps<Props>()
 const search = useSearch()
 
 const count = computed(() => search.filters.years.length)
@@ -30,8 +25,7 @@ function setYears(years: unknown) {
     @update:model-value="setYears"
   >
     <UiSelectTrigger
-      class="data-[placeholder]:text-foreground"
-      :class="{ 'w-full': isFullWidth }"
+      class="w-full data-[placeholder]:text-foreground sm:w-auto"
       :aria-label="`Filter angkatan, ${count} dipilih`"
     >
       <span
