@@ -43,7 +43,7 @@ const { copyWithNotification } = useCopyNotification()
 
 <template>
   <div
-    bg="hover:gray-100/50 hover:dark:gray-700/50"
+    bg="hover:muted/50"
     p="y-1 x-2"
     m="y-0.5"
     min-h-13
@@ -98,7 +98,7 @@ const { copyWithNotification } = useCopyNotification()
       </div>
     </div>
     <div
-      text="xs md:sm gray-500 dark:gray-300"
+      text="xs md:sm muted-foreground"
       flex="~ col"
       shrink-0
       select-none

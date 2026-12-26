@@ -19,7 +19,7 @@ const status = computed(() => {
     <!-- WHEN IDLE -->
     <div
       v-if="status === 'idle'"
-      text="center gray-400/70 xs"
+      text="center muted-foreground xs"
       flex="~ col"
       items-center
       justify-center
@@ -40,7 +40,7 @@ const status = computed(() => {
     <!-- WHEN SHOWING -->
     <div
       v-else-if="status === 'showing'"
-      text="center gray-400/70 xs"
+      text="center muted-foreground xs"
       italic
     >
       Menunjukkan {{ search.pagination.showing }}
@@ -48,40 +48,43 @@ const status = computed(() => {
       hasil.
     </div>
     <!-- WHEN NO RESULT -->
-    <div
+    <UiEmpty
       v-else-if="status === 'none'"
-      text="center gray-400/70 xs"
-      flex="~ col"
-      items-center
-      justify-center
-      italic
-      space-y-2
+      class="gap-2 p-4 md:p-4"
     >
-      <div>Tidak ditemukan apa-apa. Geprek lagi?</div>
-      <img
-        src="/svg/chicken.svg"
-        alt="geprek-icon"
-        w="10"
-        h="10"
-        filter="~ grayscale-100"
-        text-center
-        opacity-20
-      >
-    </div>
+      <UiEmptyMedia>
+        <img
+          src="/svg/chicken.svg"
+          alt="geprek-icon"
+          w="10"
+          h="10"
+          filter="~ grayscale-100"
+          opacity-40
+        >
+      </UiEmptyMedia>
+      <UiEmptyDescription>Tidak ditemukan apa-apa. Geprek lagi?</UiEmptyDescription>
+    </UiEmpty>
     <!-- WHEN FAILED -->
-    <div
+    <UiEmpty
       v-else-if="status === 'error'"
-      text="center gray-400/70 xs"
-      italic
+      class="gap-2 p-4 md:p-4"
     >
-      Gagal memuat hasil. Coba lagi.
-    </div>
+      <UiEmptyMedia>
+        <span class="i-carbon-warning-alt size-6 text-destructive" />
+      </UiEmptyMedia>
+      <UiEmptyDescription>Gagal memuat hasil. Coba lagi.</UiEmptyDescription>
+    </UiEmpty>
     <!-- WHEN LOADING -->
     <div
       v-else
-      text="center gray-400/70 xs"
+      text="muted-foreground xs"
+      flex="~"
+      items-center
+      justify-center
+      gap-2
       italic
     >
+      <UiSpinner class="size-3.5" />
       Memuat...
     </div>
   </div>

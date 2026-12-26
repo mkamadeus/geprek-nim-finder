@@ -104,10 +104,6 @@ export default defineConfig({
       },
     }),
   ],
-  shortcuts: {
-    'nav-button': 'transition transition-ease-out hover:text-teal-500 dark:hover:text-teal-300',
-    'nav-button-active': 'text-teal-500 dark:text-teal-300',
-  },
   theme: {
     aria: { invalid: 'invalid="true"' },
     colors: {

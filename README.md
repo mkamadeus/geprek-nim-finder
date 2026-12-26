@@ -48,7 +48,7 @@ The filter button adds chips such as `IF18`, which narrow the results or work on
 
 - [Nuxt 4](https://nuxt.com) with Vue 3 and TypeScript
 - [Pinia](https://pinia.vuejs.org) for state, [VueUse](https://vueuse.org) for utilities
-- [UnoCSS](https://unocss.dev) for styling, [Reka UI](https://reka-ui.com) for dialogs and selects, [GSAP](https://gsap.com) for list animation
+- [UnoCSS](https://unocss.dev) for styling, [shadcn-vue](https://www.shadcn-vue.com) components on [Reka UI](https://reka-ui.com), [GSAP](https://gsap.com) for list animation
 - [Fuse.js](https://www.fusejs.io) for fuzzy name matching
 
 ## Data

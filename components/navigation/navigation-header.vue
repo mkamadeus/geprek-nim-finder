@@ -25,14 +25,14 @@ defineProps<Props>()
         <h1
           flex="~"
           font="800"
-          text="2xl center teal-500 dark:teal-300"
+          text="2xl center primary"
           items-center
           space-x-3
         >
           {{ title }}
         </h1>
         <p
-          text="sm md:base gray-400 dark:gray-400"
+          text="sm md:base muted-foreground"
           italic
         >
           {{ subtitle }}

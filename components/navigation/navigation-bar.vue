@@ -30,64 +30,72 @@ const toggleColorMode = () => {
     aria-label="Navigasi utama"
     flex
     items-center
-    space-x-1
-    text="gray-300 dark:gray-500"
   >
-    <!-- NAVIGATION -->
-    <NuxtLink
-      v-for="{ path, label, icon } in navigations"
-      :key="`navigation-${path}`"
-      :to="path"
-      :aria-label="label"
-      :title="label"
-      class="nav-button"
-      exact-active-class="nav-button-active"
-    >
-      <div
-        :class="icon"
-        w="6 lg:7"
-        h="6 lg:7"
-      />
-    </NuxtLink>
-    <!-- BARRIER -->
-    <div
-      class="i-carbon-barrier"
-      w="6 lg:7"
-      h="6 lg:7"
-      mx-2
-    />
-    <!-- MISC -->
-    <button
-      type="button"
-      aria-label="Ganti tema terang/gelap"
-      title="Ganti tema terang/gelap"
-      class="text-teal-500 dark:text-teal-300 nav-button"
-      @click="toggleColorMode"
-    >
-      <!-- The theme is unknown on the server, so CSS picks the icon -->
-      <div
-        class="i-carbon-sun dark:hidden"
-        w="6 lg:7"
-        h="6 lg:7"
-      />
-      <div
-        class="i-carbon-moon hidden dark:block"
-        w="6 lg:7"
-        h="6 lg:7"
-      />
-    </button>
-    <NuxtLink
-      to="https://github.com/mkamadeus/geprek-nim-finder"
-      target="_blank"
-      aria-label="Kode sumber di GitHub"
-      title="Kode sumber di GitHub"
-      class="text-teal-500 dark:text-teal-300 nav-button"
-    >
-      <div
-        class="i-carbon-logo-github"
-        w="6 lg:7"
-        h="6 lg:7"
-      />
-    </NuxtLink>
+    <UiTooltipProvider :delay-duration="300">
+      <!-- NAVIGATION -->
+      <UiTooltip
+        v-for="{ path, label, icon } in navigations"
+        :key="path"
+      >
+        <UiTooltipTrigger as-child>
+          <UiButton
+            as-child
+            variant="ghost"
+            size="icon-lg"
+            class="text-muted-foreground aria-[current=page]:text-primary"
+          >
+            <NuxtLink
+              :to="path"
+              :aria-label="label"
+            >
+              <span
+                :class="icon"
+                class="size-6 lg:size-7"
+              />
+            </NuxtLink>
+          </UiButton>
+        </UiTooltipTrigger>
+        <UiTooltipContent>{{ label }}</UiTooltipContent>
+      </UiTooltip>
+      <!-- BARRIER -->
+      <span class="i-carbon-barrier mx-2 size-6 text-muted-foreground" />
+      <!-- MISC -->
+      <UiTooltip>
+        <UiTooltipTrigger as-child>
+          <UiButton
+            type="button"
+            variant="ghost"
+            size="icon-lg"
+            class="text-primary"
+            aria-label="Ganti tema terang/gelap"
+            @click="toggleColorMode"
+          >
+            <!-- The theme is unknown on the server, so CSS picks the icon -->
+            <span class="i-carbon-sun size-6 dark:hidden lg:size-7" />
+            <span class="i-carbon-moon hidden size-6 dark:block lg:size-7" />
+          </UiButton>
+        </UiTooltipTrigger>
+        <UiTooltipContent>Ganti tema terang/gelap</UiTooltipContent>
+      </UiTooltip>
+      <UiTooltip>
+        <UiTooltipTrigger as-child>
+          <UiButton
+            as-child
+            variant="ghost"
+            size="icon-lg"
+            class="text-primary"
+          >
+            <NuxtLink
+              to="https://github.com/mkamadeus/geprek-nim-finder"
+              target="_blank"
+              aria-label="Kode sumber di GitHub"
+            >
+              <span class="i-carbon-logo-github size-6 lg:size-7" />
+            </NuxtLink>
+          </UiButton>
+        </UiTooltipTrigger>
+        <UiTooltipContent>Kode sumber di GitHub</UiTooltipContent>
+      </UiTooltip>
+    </UiTooltipProvider>
   </nav>
 </template>

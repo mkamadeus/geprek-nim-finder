@@ -24,6 +24,7 @@ The app uses the flat Nuxt 3 directory layout: `components/`, `pages/`, and the 
 | `search/engine.ts` | Query parsing, matching, and ranking |
 | `search/service.ts`, `search/worker.ts` | Builds the engine and pages results, inside a Web Worker |
 | `search/client.ts` | Starts the worker and sends it searches |
+| `components/ui/` | Copied shadcn-vue components |
 | `stores/search.ts` | Query, chips, paging, and calls to the search client |
 | `stores/settings.ts` | User settings, saved in `localStorage` |
 | `composables/` | Faculty and major lookups, copy notifications |
@@ -32,7 +33,9 @@ The app uses the flat Nuxt 3 directory layout: `components/`, `pages/`, and the 
 ## Conventions
 
 - Component files are kebab-case and auto-imported with their folder as a prefix: `components/home/search-bar.vue` is `<HomeSearchBar>`.
-- Styling uses UnoCSS attributes (`flex="~ col"`, `text="sm gray-400"`). Follow that rather than adding CSS files.
+- `components/ui/` holds copied shadcn-vue code and keeps its PascalCase file names: `components/ui/button/Button.vue` is `<UiButton>`. To add one, copy it from the `new-york-v4` registry (`https://www.shadcn-vue.com/r/styles/new-york-v4/<name>.json`) and swap Lucide icons for Carbon (`i-carbon-*`). Don't use the shadcn-vue CLI.
+- Native elements are styled with UnoCSS attributes (`flex="~ col"`, `text="sm muted-foreground"`). `Ui*` components take `class` only, so that it is merged with their own classes. Follow that rather than adding CSS files.
+- Theme colours are tokens (`primary`, `muted-foreground`, `border`, ...) defined for light and dark in `unocss.config.ts`.
 - UI text is Indonesian.
 - Use Conventional Commits.
 

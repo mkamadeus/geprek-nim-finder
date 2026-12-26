@@ -81,6 +81,7 @@ function onLeave(el: Element, done: GSAPCallback) {
         :aria-disabled="search.isLoading"
         @click="loadMore"
       >
+        <UiSpinner v-if="search.isLoading" />
         {{ search.isLoading ? 'Memuat...' : 'Geprek lagi!' }}
       </UiButton>
     </div>
