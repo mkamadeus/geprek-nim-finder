@@ -19,10 +19,7 @@ function setSort(value: unknown) {
     :model-value="search.sort"
     @update:model-value="setSort"
   >
-    <UiSelectTrigger
-      class="ml-auto"
-      aria-label="Urutkan hasil"
-    >
+    <UiSelectTrigger aria-label="Urutkan hasil">
       <UiSelectValue />
     </UiSelectTrigger>
     <UiSelectContent>

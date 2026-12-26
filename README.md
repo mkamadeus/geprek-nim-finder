@@ -29,7 +29,7 @@ Open <http://localhost:3000>. There are no environment variables to set, but the
 | `if18`, `if 18`, `if2018` | A major or faculty code plus admission year |
 | `budi if18`, `budi 2018` | People matching both parts |
 
-Filters for several majors, faculties, and years narrow the results or work on their own. See [docs/search.md](docs/search.md) for matching, ranking, and known gaps.
+Filters for several majors, faculties, and years narrow the results or work on their own. "Bagikan" copies a link that opens the same search. See [docs/search.md](docs/search.md) for matching, ranking, and known gaps.
 
 ## Scripts
 

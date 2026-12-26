@@ -99,6 +99,16 @@
           NIM, atau angkatan.
         </p>
       </div>
+
+      <div class="border-l-4 border-teal-500 pl-4">
+        <h3 class="text-lg font-semibold mb-1 mt-0">
+          Bagikan Pencarian
+        </h3>
+        <p class="text-sm my-0">
+          Tombol <strong>Bagikan</strong> membuat tautan yang membuka pencarian yang sama,
+          lengkap dengan filter dan urutannya.
+        </p>
+      </div>
     </div>
 
     <div class="mt-8 p-4 bg-teal-50 dark:bg-teal-900/20 rounded-lg border border-teal-200 dark:border-teal-800">

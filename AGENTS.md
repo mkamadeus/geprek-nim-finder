@@ -24,6 +24,7 @@ The app uses the flat Nuxt 3 directory layout: `components/`, `pages/`, and the 
 | `search/engine.ts` | Query parsing, matching, and ranking |
 | `search/service.ts`, `search/worker.ts` | Builds the engine and pages results, inside a Web Worker |
 | `search/client.ts` | Starts the worker and sends it searches |
+| `search/link.ts` | Turns a search into a share link and back |
 | `components/ui/` | Copied shadcn-vue components |
 | `stores/search.ts` | Query, filters, sort order, paging, and calls to the search client |
 | `stores/settings.ts` | User settings, saved in `localStorage` |

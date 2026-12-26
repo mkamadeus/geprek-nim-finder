@@ -1,5 +1,6 @@
 import { searchStudents } from '~/search/client'
 import { ADMISSION_YEARS } from '~/search/constants'
+import type { SearchLink } from '~/search/link'
 
 const MIN_QUERY_LENGTH = 2
 const NO_FILTERS: SearchFilters = { origins: [], years: [] }
@@ -133,6 +134,16 @@ export const useSearch = defineStore('search', () => {
     if (isTyping.value || result.value.length === 0) await search()
   }
 
+  // Leaves the settings of whoever opens the link as they are
+  async function openLink(link: SearchLink) {
+    isRestored = true
+    query.value = link.query
+    filters.value = link.filters
+    sort.value = link.sort
+    overrides.value = link.settings
+    await search()
+  }
+
   watch(query, () => {
     savedQuery.value = query.value
   })
@@ -163,6 +174,7 @@ export const useSearch = defineStore('search', () => {
     isSearchable,
     search,
     restore,
+    openLink,
     fetchNextPage,
     setFilters,
     clearFilters,

@@ -60,6 +60,13 @@ A student's score is the average over all words and numbers in the query. Number
 - **Newer students get at most 0.05 extra.** This is less than the gap between the kinds of match, so for a single word a better match always comes first.
 - **Ties** go to the newer student, then to alphabetical order.
 
+## Share links
+
+"Bagikan" makes a link such as `/#q=budi&origin=135,132&year=18,19&sort=name&limit=2016&sbm=0`. It holds the query, filters, sort order, and the two settings that change results, so everyone who opens it sees the same students. Invalid values are ignored.
+
+- **The search is in the hash,** which browsers don't send to the server, and it is removed from the address bar once read.
+- **The recipient's settings aren't changed.** The ones in the link last until the page is reloaded or either setting is changed.
+
 ## Known gaps
 
 - **Different first letters aren't treated as typos:** `kristian` doesn't find "Cristian".
