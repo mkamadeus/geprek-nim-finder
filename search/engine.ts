@@ -29,6 +29,12 @@ interface Entry {
   words: number[] // indices into the vocabulary
 }
 
+interface Match {
+  entry: Entry
+  score: number
+  displayedYear: number
+}
+
 interface ParsedQuery {
   words: string[]
   numbers: string[]
@@ -38,6 +44,7 @@ interface ParsedQuery {
 
 export interface SearchOptions {
   filters?: SearchFilters
+  sort?: SearchSort
   settings?: Partial<SearchConfig>
 }
 
@@ -181,7 +188,7 @@ export function createSearchEngine(
 
   function search(
     query: string,
-    { filters = { origins: [], years: [] }, settings = {} }: SearchOptions = {},
+    { filters = { origins: [], years: [] }, sort = 'relevance', settings = {} }: SearchOptions = {},
   ): SearchMatches {
     const { yearLimit = DEFAULT_YEAR_LIMIT, useSBMYear, prioritizeNewerStudents = true } = settings
     const { words, numbers, years, codes } = parse(query, useSBMYear)
@@ -225,7 +232,7 @@ export function createSearchEngine(
     // Asking for a year is more specific than the general limit
     const hasLimit = filters.years.length + years.length + codes.length === 0
     let hiddenByLimit = 0
-    const matches: { entry: Entry, score: number }[] = []
+    const matches: Match[] = []
 
     for (const entry of entries) {
       const { year, origins, isSBM } = entry
@@ -244,15 +251,28 @@ export function createSearchEngine(
         hiddenByLimit += 1
         continue
       }
-      matches.push({ entry, score: prioritizeNewerStudents ? score + entry.recency : score })
+      matches.push({
+        entry,
+        score: prioritizeNewerStudents ? score + entry.recency : score,
+        displayedYear,
+      })
+    }
+
+    const byName = (a: Match, b: Match) =>
+      compareText(a.entry.student.name, b.entry.student.name)
+    const comparators: Record<SearchSort, (a: Match, b: Match) => number> = {
+      relevance: (a, b) =>
+        b.score - a.score
+        || (prioritizeNewerStudents ? b.entry.year - a.entry.year : 0)
+        || byName(a, b),
+      name: (a, b) => byName(a, b) || b.displayedYear - a.displayedYear,
+      nim: (a, b) => compareText(getNIM(a.entry.student), getNIM(b.entry.student)),
+      newest: (a, b) => b.displayedYear - a.displayedYear || byName(a, b),
+      oldest: (a, b) => a.displayedYear - b.displayedYear || byName(a, b),
     }
 
     const students = matches
-      .sort((a, b) =>
-        b.score - a.score
-        || (prioritizeNewerStudents ? b.entry.year - a.entry.year : 0)
-        || compareNames(a.entry.student.name, b.entry.student.name),
-      )
+      .sort(comparators[sort])
       .map(({ entry }) => entry.student)
     return { students, hiddenByLimit, highlight }
   }
@@ -332,7 +352,11 @@ function mergeRanges(ranges: TextRange[]): TextRange[] {
   return merged
 }
 
-function compareNames(a: string, b: string): number {
+function getNIM({ tpbID, majorID }: Student): string {
+  return majorID ?? tpbID
+}
+
+function compareText(a: string, b: string): number {
   if (a === b) return 0
   return a < b ? -1 : 1
 }

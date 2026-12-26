@@ -95,7 +95,8 @@
         <p class="text-sm my-0">
           Pilih satu atau beberapa jurusan, fakultas, dan angkatan di bawah kolom pencarian.
           Hasil cukup cocok dengan salah satu jurusan dan salah satu angkatan yang dipilih.
-          Klik filter yang terpasang untuk menghapusnya.
+          Klik filter yang terpasang untuk menghapusnya. Hasil juga bisa diurutkan menurut nama,
+          NIM, atau angkatan.
         </p>
       </div>
     </div>

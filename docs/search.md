@@ -7,8 +7,8 @@ The download starts when the home page opens. A search made before it finishes w
 ## From keystroke to results
 
 1. The search bar waits 500 ms after the last keystroke, then searches if the query has at least 2 characters or a filter is set.
-2. Changing a filter, or changing a setting that affects search, searches again at once.
-3. The worker returns 10 results per page. "Geprek lagi!" loads the next page with the same query, filters, and settings.
+2. Changing a filter or the sort order, or changing a setting that affects search, searches again at once.
+3. The worker returns 10 results per page. "Geprek lagi!" loads the next page with the same query, filters, sort order, and settings.
 
 ## What a query means
 
@@ -51,6 +51,8 @@ Fuse alone is too generous with short names: it also matches `budi` to "Yudistir
 Each result says which parts matched, and `components/highlighted-text.vue` marks them. A typed part is marked exactly, and a fuzzy match marks the whole word. Codes such as `if18` mark the start of the NIM. It only does so if the NIM starts with the code of the typed major or faculty. Filters and years mark nothing.
 
 ## Ranking
+
+This is the default order, "Relevansi". Results can also be sorted by name, by NIM (the major NIM if there is one), or by the year shown, newest or oldest first. Sorting changes the order but not what matches.
 
 A student's score is the average over all words and numbers in the query. Numbers score 1 for a full NIM, 0.9 for its start, and 0.8 for any other part.
 

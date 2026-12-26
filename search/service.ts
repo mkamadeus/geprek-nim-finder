@@ -21,10 +21,10 @@ async function createEngine(): Promise<SearchEngine> {
 }
 
 export async function searchPage(
-  { query, page, filters, settings }: SearchRequestBody,
+  { query, page, filters, sort, settings }: SearchRequestBody,
 ): Promise<SearchResponseBody> {
   const { search } = await loadEngine()
-  const { students, hiddenByLimit, highlight } = search(query, { filters, settings })
+  const { students, hiddenByLimit, highlight } = search(query, { filters, sort, settings })
   return {
     results: students.slice((page - 1) * LIMIT, page * LIMIT).map(highlight),
     metadata: {

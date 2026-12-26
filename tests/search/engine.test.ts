@@ -134,6 +134,38 @@ describe('filters', () => {
   })
 })
 
+describe('sorting', () => {
+  const sorted = (sort: SearchSort, query = 'budi') => names(query, { sort })
+
+  it('sorts by name, then newest first', () => {
+    expect(sorted('name')).toEqual([
+      'Bodi Contoh', 'Budi Santoso', 'Budiman Contoh', 'Santoso Budi', 'Setiabudi Contoh',
+    ])
+    const twins = [['16518001', '13518001'], ['16522001', '13522001']]
+      .map(([tpbID, majorID]) => ({ name: 'Kembar Contoh', tpbID, majorID }) as Student)
+    const engine = createSearchEngine(twins, MAJORS, FACULTIES)
+    expect(engine.search('kembar', { sort: 'name' }).students.map(s => s.tpbID))
+      .toEqual(['16522001', '16518001'])
+  })
+
+  it('sorts by major NIM, or faculty NIM without a major', () => {
+    expect(sorted('nim')).toEqual([
+      'Santoso Budi', 'Setiabudi Contoh', 'Budi Santoso', 'Budiman Contoh', 'Bodi Contoh',
+    ])
+    expect(names('', { ...filter(['196'], [2018]), sort: 'nim' }))
+      .toEqual(['Budi Santoso', 'Tanpa Jurusan Lama'])
+  })
+
+  it('sorts by year, then by name', () => {
+    expect(sorted('newest')).toEqual([
+      'Bodi Contoh', 'Budiman Contoh', 'Setiabudi Contoh', 'Budi Santoso', 'Santoso Budi',
+    ])
+    expect(sorted('oldest')).toEqual([
+      'Budi Santoso', 'Santoso Budi', 'Bodi Contoh', 'Budiman Contoh', 'Setiabudi Contoh',
+    ])
+  })
+})
+
 describe('limits', () => {
   it('returns nothing without anything to search for', () => {
     expect(names('')).toEqual([])

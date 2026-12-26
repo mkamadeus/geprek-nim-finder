@@ -60,6 +60,7 @@ useEventListener('keydown', onKeydown)
       gap-2
     >
       <HomeSearchFilter />
+      <HomeSearchSort />
     </div>
     <HomeSearchChips />
   </form>

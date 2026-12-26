@@ -7,10 +7,13 @@ declare global {
     years: number[]
   }
 
+  type SearchSort = 'relevance' | 'name' | 'nim' | 'newest' | 'oldest'
+
   interface SearchRequestBody {
     query: string
     page: number
     filters?: SearchFilters
+    sort?: SearchSort
     settings?: Partial<SearchConfig>
   }
 

@@ -12,6 +12,8 @@ export const useSearch = defineStore('search', () => {
   // Always replaced as a whole, never mutated
   const filters = ref<SearchFilters>(NO_FILTERS)
   const savedFilters = useLocalStorage<SearchFilters>('geprek-filters', NO_FILTERS)
+  const sort = ref<SearchSort>('relevance')
+  const savedSort = useLocalStorage<SearchSort>('geprek-sort', 'relevance')
   // Replace the user's settings until the page is reloaded or they change one of them
   const overrides = ref<Partial<SearchConfig>>({})
   const pagination = ref({
@@ -64,6 +66,7 @@ export const useSearch = defineStore('search', () => {
         page,
         // copies, because reactive values can't be sent to the worker
         filters: { origins: [...filters.value.origins], years: [...filters.value.years] },
+        sort: sort.value,
         settings: { ...searchSettings.value },
       })
       if (request !== latestRequest) return
@@ -106,6 +109,11 @@ export const useSearch = defineStore('search', () => {
     await setFilters(NO_FILTERS)
   }
 
+  async function setSort(value: SearchSort) {
+    sort.value = value
+    await search()
+  }
+
   // Years past the last admission year only exist as SBM years
   function dropSBMYears({ origins, years }: SearchFilters): SearchFilters {
     if (searchSettings.value.useSBMYear) return { origins, years }
@@ -119,6 +127,7 @@ export const useSearch = defineStore('search', () => {
     if (!isRestored) {
       isRestored = true
       filters.value = dropSBMYears(savedFilters.value)
+      sort.value = savedSort.value
     }
     if (!query.value) query.value = savedQuery.value
     if (isTyping.value || result.value.length === 0) await search()
@@ -131,6 +140,9 @@ export const useSearch = defineStore('search', () => {
     // Pinia also assigns the prerendered state on load, which must not replace what was saved
     if (isRestored) savedFilters.value = filters.value
   })
+  watch(sort, () => {
+    if (isRestored) savedSort.value = sort.value
+  })
   watch(() => [settings.yearLimit, settings.useSBMYear], async () => {
     overrides.value = {}
     filters.value = dropSBMYears(filters.value)
@@ -141,6 +153,7 @@ export const useSearch = defineStore('search', () => {
     query,
     filters,
     filterCount,
+    sort,
     searchSettings,
     pagination,
     isTyping,
@@ -153,5 +166,6 @@ export const useSearch = defineStore('search', () => {
     fetchNextPage,
     setFilters,
     clearFilters,
+    setSort,
   }
 })
