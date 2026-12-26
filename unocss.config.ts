@@ -72,6 +72,9 @@ const animationCSS = `
 `
 
 export default defineConfig({
+  // The production minifier wraps merged lists containing :has() in :is(), which raises
+  // the specificity of every class in the list and breaks variants such as lg:
+  mergeSelectors: false,
   presets: [
     presetAttributify(),
     presetWind4(),
@@ -128,6 +131,10 @@ export default defineConfig({
         wiggle: 'ease-in-out',
       },
     },
+  },
+  // Like Tailwind, let [&>*]:w-full on a parent win over w-fit on the child: they are equally specific
+  postprocess: util => {
+    if (util.selector.endsWith('>*')) util.sort = 1
   },
   variants: [
     // Tailwind's [a]: and [.border-b]: variants, used by shadcn-vue
