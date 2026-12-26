@@ -215,9 +215,6 @@ importers:
       '@unocss/nuxt':
         specifier: ^66.15.0
         version: 66.15.0(@nuxt/schema@4.7.1)(cac@7.1.1)(confbox@0.3.2)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.153.0)(rolldown@1.6.0)(rollup@4.71.1)(srvx@1.0.11)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.71.1)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(webpack@5.114.3(cssnano@9.9.0(postcss@8.5.35))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)))(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(webpack@5.114.3(cssnano@9.9.0(postcss@8.5.35))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35))
-      '@unocss/reset':
-        specifier: ^66.15.0
-        version: 66.15.0
       '@vue/test-utils':
         specifier: ^2.6.0
         version: 2.6.0(@vue/compiler-dom@3.5.48)(@vue/server-renderer@3.5.48)(vue@3.5.48(typescript@6.0.3))

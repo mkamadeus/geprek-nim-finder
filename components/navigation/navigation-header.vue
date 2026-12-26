@@ -16,7 +16,7 @@ defineProps<Props>()
       flex="~ col lg:row"
       justify-between
       items="center lg:end"
-      space-y-2
+      gap-y-2
     >
       <div
         flex="~ col"

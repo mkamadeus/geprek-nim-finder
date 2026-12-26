@@ -28,7 +28,7 @@ const segments = computed(() => {
   >
     <mark
       v-if="segment.isMatch"
-      class="rounded-sm bg-teal-200/70 text-inherit dark:bg-teal-500/40"
+      class="rounded-xs bg-teal-200/70 text-inherit dark:bg-teal-500/40"
       v-text="segment.text"
     />
     <span

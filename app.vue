@@ -26,12 +26,11 @@ html {
 }
 html.dark {
   color-scheme: dark;
-  --at-apply: bg-gray-900 text-gray-300;
 }
 
 /* On body, not the layout, so dialogs and menus rendered in portals get it too */
 body {
-  --at-apply: font-body;
+  --at-apply: font-body bg-background text-foreground;
 }
 
 h1, h2, h3, h4, h5, h6 {

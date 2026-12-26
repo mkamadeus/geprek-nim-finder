@@ -29,7 +29,6 @@
     "@total-typescript/ts-reset": "^0.6.1",
     "@types/node": "^24.3.0",
     "@unocss/nuxt": "^66.15.0",
-    "@unocss/reset": "^66.15.0",
     "@vue/test-utils": "^2.6.0",
     "@vueuse/core": "^15.1.0",
     "@vueuse/nuxt": "^15.1.0",
