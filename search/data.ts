@@ -27,12 +27,6 @@ export async function fetchMajors(): Promise<Major[]> {
   }))
 }
 
-// Short codes such as "IF" mapped to their ID. Faculties come last, so they win over majors
-export async function fetchCodeToID(): Promise<Record<string, string>> {
-  const [majors, faculties] = await Promise.all([fetchMajors(), fetchFaculties()])
-  return Object.fromEntries([...majors, ...faculties].map(({ shortName, id }) => [shortName, id]))
-}
-
 // fetch student data per year
 async function fetchStudentsPerYear(filename: string): Promise<Student[]> {
   const rawStudents = (await fetchJSON(`/students/${filename}`)) as RawStudent[]

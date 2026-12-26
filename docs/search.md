@@ -6,20 +6,30 @@ The download starts when the home page opens. A search made before it finishes w
 
 ## From keystroke to results
 
-1. The search bar waits 500 ms after the last keystroke, then searches if the query has at least 2 characters or a chip is set.
-2. Adding or removing a chip, or changing a setting that affects search, searches again at once.
-3. The worker returns 10 results per page. "Geprek lagi!" loads the next page with the same query, chips, and settings.
+1. The search bar waits 500 ms after the last keystroke, then searches if the query has at least 2 characters or a filter is set.
+2. Changing a filter, or changing a setting that affects search, searches again at once.
+3. The worker returns 10 results per page. "Geprek lagi!" loads the next page with the same query, filters, and settings.
 
 ## What a query means
 
 | Part | Example | Matches |
 | --- | --- | --- |
 | Word | `budi` | Names, tolerating typos |
-| Code and year | `if18`, `if 18`, `if2018`, `stei-r18` | Students of that major or faculty and year |
+| Code and year | `if18`, `if 18`, `if2018`, `stei-r18` | Students of that major or faculty, admitted that year |
 | Number | `13518` | NIMs containing the digits |
 | Year next to a word | `budi 18`, `budi 2018` | Students admitted that year |
 
-A student must match every part, in any order: `budi if18` finds people named Budi in IF 2018. The exception is several codes, where any one is enough, so `if18 el18` finds both majors. Every chip must match as well, and students admitted before the year limit are left out.
+A student must match every part, in any order: `budi if18` finds people named Budi in IF 2018. The exception is several codes, where any one is enough, so `if18 el18` finds both majors.
+
+## Filters
+
+Filters combine with the query: a student must match the query, one of the chosen majors or faculties, and one of the chosen years. An empty filter matches everyone.
+
+- **A faculty includes its majors,** in filters and in typed codes. What counts is the student's major, so EL students are in STEI-R and IF students in STEI-K, although their first-year NIMs both start with 165. Someone without a major belongs to the faculty in their NIM.
+- **STEI students admitted up to 2021 without a major** count in both STEI-R and STEI-K, because their NIM can't tell them apart. From 2022 it does.
+- **SBM years** in the filter, and next to a word in the query, follow the "Tahun Kelulusan SBM" setting, like the years shown in the results.
+
+Students admitted before the year limit are left out unless a year is chosen or typed. The engine counts the matches that the limit hides.
 
 Case, accents, and punctuation are ignored. Only the first 8 distinct words and numbers count.
 
@@ -38,7 +48,7 @@ Fuse alone is too generous with short names: it also matches `budi` to "Yudistir
 
 ## Highlighting
 
-Each result says which parts matched, and `components/highlighted-text.vue` marks them. A typed part is marked exactly, and a fuzzy match marks the whole word. Codes such as `if18` mark the start of the NIM. Chips and years mark nothing.
+Each result says which parts matched, and `components/highlighted-text.vue` marks them. A typed part is marked exactly, and a fuzzy match marks the whole word. Codes such as `if18` mark the start of the NIM. It only does so if the NIM starts with the code of the typed major or faculty. Filters and years mark nothing.
 
 ## Ranking
 

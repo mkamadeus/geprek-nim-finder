@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { ADMISSION_YEARS } from '~/search/constants'
+
 const settings = useSettings()
 
-const yearLimits = [2016, 2017, 2018, 2019]
+const yearLimits = ADMISSION_YEARS.filter(year => year <= 2019)
 const majorModes: { value: MajorMode, label: string }[] = [
   { value: 'LONG', label: 'Panjang' },
   { value: 'SHORT', label: 'Singkatan' },
@@ -49,7 +51,7 @@ function setMajorMode(value: unknown) {
             Batas angkatan
           </UiFieldLabel>
           <UiFieldDescription id="year-limit-description">
-            Batasi tahun angkatan untuk mengurangi hasil pencarian.
+            Batasi tahun angkatan untuk mengurangi hasil pencarian. Tidak berlaku jika angkatan dipilih.
           </UiFieldDescription>
         </UiFieldContent>
         <UiSelect v-model="settings.yearLimit">

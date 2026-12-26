@@ -1,4 +1,4 @@
-import { fetchCodeToID, fetchStudents } from './data'
+import { fetchFaculties, fetchMajors, fetchStudents } from './data'
 import { createSearchEngine, type SearchEngine } from './engine'
 
 const LIMIT = 10
@@ -15,21 +15,23 @@ export function loadEngine(): Promise<SearchEngine> {
 }
 
 async function createEngine(): Promise<SearchEngine> {
-  const [students, codeToID] = await Promise.all([fetchStudents(), fetchCodeToID()])
-  return createSearchEngine(students, codeToID)
+  return createSearchEngine(
+    ...await Promise.all([fetchStudents(), fetchMajors(), fetchFaculties()]),
+  )
 }
 
 export async function searchPage(
-  { query, chips = [], page, settings }: SearchRequestBody,
+  { query, page, filters, settings }: SearchRequestBody,
 ): Promise<SearchResponseBody> {
   const { search } = await loadEngine()
-  const { students, highlight } = search(query, chips, settings)
+  const { students, hiddenByLimit, highlight } = search(query, { filters, settings })
   return {
     results: students.slice((page - 1) * LIMIT, page * LIMIT).map(highlight),
     metadata: {
       page,
       totalPages: Math.ceil(students.length / LIMIT),
       totalResults: students.length,
+      hiddenByLimit,
     },
   }
 }

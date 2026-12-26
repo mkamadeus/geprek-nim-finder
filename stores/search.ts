@@ -1,38 +1,48 @@
 import { searchStudents } from '~/search/client'
+import { ADMISSION_YEARS } from '~/search/constants'
 
 const MIN_QUERY_LENGTH = 2
+const NO_FILTERS: SearchFilters = { origins: [], years: [] }
 
 export const useSearch = defineStore('search', () => {
   const settings = useSettings()
 
   const query = ref('')
   const savedQuery = useLocalStorage('geprek-query', '')
-  const chips = ref<string[]>([])
+  // Always replaced as a whole, never mutated
+  const filters = ref<SearchFilters>(NO_FILTERS)
+  const savedFilters = useLocalStorage<SearchFilters>('geprek-filters', NO_FILTERS)
+  // Replace the user's settings until the page is reloaded or they change one of them
+  const overrides = ref<Partial<SearchConfig>>({})
   const pagination = ref({
     page: 1,
     showing: 0,
     total: 0,
+    hidden: 0,
   })
   const isTyping = ref(false)
   const isLoading = ref(false)
   const hasError = ref(false)
   const result = ref<SearchResult[]>([])
 
-  // a chip is enough to search on, even without a query
+  const searchSettings = computed(() => ({
+    yearLimit: settings.yearLimit,
+    useSBMYear: settings.useSBMYear,
+    ...overrides.value,
+  }))
+  const filterCount = computed(() => filters.value.origins.length + filters.value.years.length)
+
+  // a filter is enough to search on, even without a query
   const isSearchable = computed(
-    () => query.value.trim().length >= MIN_QUERY_LENGTH || chips.value.length > 0,
+    () => query.value.trim().length >= MIN_QUERY_LENGTH || filterCount.value > 0,
   )
 
   // only the newest request may change the state, slower older ones are ignored
   let latestRequest = 0
 
-  function getResult() {
-    return result.value
-  }
-
   function clearResult() {
     result.value = []
-    pagination.value = { page: 1, showing: 0, total: 0 }
+    pagination.value = { page: 1, showing: 0, total: 0, hidden: 0 }
   }
 
   function resetResult() {
@@ -52,12 +62,9 @@ export const useSearch = defineStore('search', () => {
       const { results, metadata } = await searchStudents({
         query: query.value,
         page,
-        // a copy, because reactive arrays can't be sent to the worker
-        chips: [...chips.value],
-        settings: {
-          yearLimit: settings.yearLimit,
-          useSBMYear: settings.useSBMYear,
-        },
+        // copies, because reactive values can't be sent to the worker
+        filters: { origins: [...filters.value.origins], years: [...filters.value.years] },
+        settings: { ...searchSettings.value },
       })
       if (request !== latestRequest) return
 
@@ -66,6 +73,7 @@ export const useSearch = defineStore('search', () => {
         page,
         showing: result.value.length,
         total: metadata.totalResults,
+        hidden: metadata.hiddenByLimit,
       }
     } catch (error) {
       if (request !== latestRequest) return
@@ -89,19 +97,29 @@ export const useSearch = defineStore('search', () => {
     await fetchPage(pagination.value.page + 1)
   }
 
-  async function addChip(chip: string) {
-    if (chips.value.includes(chip)) return
-    chips.value.push(chip)
+  async function setFilters(change: Partial<SearchFilters>) {
+    filters.value = { ...filters.value, ...change }
     await search()
   }
 
-  async function removeChip(index: number) {
-    chips.value.splice(index, 1)
-    await search()
+  async function clearFilters() {
+    await setFilters(NO_FILTERS)
   }
+
+  // Years past the last admission year only exist as SBM years
+  function dropSBMYears({ origins, years }: SearchFilters): SearchFilters {
+    if (searchSettings.value.useSBMYear) return { origins, years }
+    return { origins, years: years.filter(year => ADMISSION_YEARS.includes(year)) }
+  }
+
+  let isRestored = false
 
   // prerendering can't read localStorage, so only call this once the page is mounted
   async function restore() {
+    if (!isRestored) {
+      isRestored = true
+      filters.value = dropSBMYears(savedFilters.value)
+    }
     if (!query.value) query.value = savedQuery.value
     if (isTyping.value || result.value.length === 0) await search()
   }
@@ -109,23 +127,31 @@ export const useSearch = defineStore('search', () => {
   watch(query, () => {
     savedQuery.value = query.value
   })
-  watch(() => [settings.yearLimit, settings.useSBMYear], search)
+  watch(filters, () => {
+    // Pinia also assigns the prerendered state on load, which must not replace what was saved
+    if (isRestored) savedFilters.value = filters.value
+  })
+  watch(() => [settings.yearLimit, settings.useSBMYear], async () => {
+    overrides.value = {}
+    filters.value = dropSBMYears(filters.value)
+    await search()
+  })
 
   return {
     query,
-    chips,
+    filters,
+    filterCount,
+    searchSettings,
     pagination,
     isTyping,
     isLoading,
     hasError,
     result,
     isSearchable,
-    getResult,
-    resetResult,
     search,
     restore,
     fetchNextPage,
-    addChip,
-    removeChip,
+    setFilters,
+    clearFilters,
   }
 })

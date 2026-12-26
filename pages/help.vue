@@ -47,7 +47,7 @@
     <p class="mb-4">
       Cari nama dan NIM mahasiswa ITB dengan mengetik minimal 2 karakter. Angkatan yang
       lebih lama dari batas angkatan di <NuxtLink to="/settings">Pengaturan</NuxtLink> tidak
-      ditampilkan. Data yang ditampilkan bersifat publik dan tidak mengandung informasi
+      ditampilkan, kecuali jika tahun angkatan dipilih atau diketik. Data yang ditampilkan bersifat publik dan tidak mengandung informasi
       pribadi sensitif. Tekan <code class="help-code">/</code> untuk langsung ke kolom pencarian.
     </p>
 
@@ -93,15 +93,9 @@
           Filter Lanjutan
         </h3>
         <p class="text-sm my-0">
-          Klik tombol filter
-          (<span
-            class="i-carbon-settings-adjust inline-block align-middle"
-            role="img"
-            aria-label="ikon filter"
-          />)
-          di samping kolom pencarian untuk membatasi hasil berdasarkan fakultas atau jurusan
-          dan angkatan.
-          Hasil harus cocok dengan semua filter yang dipasang.
+          Pilih satu atau beberapa jurusan, fakultas, dan angkatan di bawah kolom pencarian.
+          Hasil cukup cocok dengan salah satu jurusan dan salah satu angkatan yang dipilih.
+          Klik filter yang terpasang untuk menghapusnya.
         </p>
       </div>
     </div>

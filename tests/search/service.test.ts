@@ -30,9 +30,9 @@ it('splits results into pages of 10', async () => {
   const second = await searchPage({ query: 'budi', page: 2 })
 
   expect(first.results).toHaveLength(10)
-  expect(first.metadata).toEqual({ page: 1, totalPages: 2, totalResults: 12 })
+  expect(first.metadata).toEqual({ page: 1, totalPages: 2, totalResults: 12, hiddenByLimit: 0 })
   expect(second.results).toHaveLength(2)
-  expect(second.metadata).toEqual({ page: 2, totalPages: 2, totalResults: 12 })
+  expect(second.metadata).toEqual({ page: 2, totalPages: 2, totalResults: 12, hiddenByLimit: 0 })
   expect(new Set([...first.results, ...second.results].map(s => s.tpbID)).size).toBe(12)
 })
 

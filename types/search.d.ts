@@ -1,17 +1,16 @@
 declare global {
-  interface Query {
-    keywords: string[]
-    chips: Chip[]
-  }
+  type OriginID = FacultyID | MajorID
 
-  interface Chip {
-    name: string
+  // A student has to match one of the origins and one of the years. Empty means any
+  interface SearchFilters {
+    origins: OriginID[]
+    years: number[]
   }
 
   interface SearchRequestBody {
     query: string
     page: number
-    chips?: string[]
+    filters?: SearchFilters
     settings?: Partial<SearchConfig>
   }
 
@@ -28,6 +27,8 @@ declare global {
       page: number
       totalPages: number
       totalResults: number
+      // matches that are only left out because of the year limit
+      hiddenByLimit: number
     }
   }
 

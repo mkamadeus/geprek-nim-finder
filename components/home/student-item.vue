@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { SBM_CODES, SBM_YEAR_OFFSET } from '~/search/constants'
+import { getStudentYear } from '~/search/student'
+
 interface Props {
   student: SearchResult
   isSpecial: boolean
@@ -6,6 +9,7 @@ interface Props {
 
 const props = defineProps<Props>()
 const settings = useSettings()
+const search = useSearch()
 
 // The list is keyed by student, so an instance never changes to another prefix
 const prefix = (props.student.majorID ?? props.student.tpbID).slice(0, 3)
@@ -21,9 +25,9 @@ Promise.all([useMajor(prefix as MajorID), useFaculty(prefix as FacultyID)])
 
 const originLabel = computed(() => {
   // Year of admission, or of graduation for SBM if set
-  const admissionYear = 2000 + Number.parseInt(props.student.tpbID.slice(3, 5), 10)
-  const isShifted = settings.useSBMYear && ['190', '192', '197'].includes(prefix)
-  const year = settings.showYear ? `${admissionYear + (isShifted ? 3 : 0)}` : ''
+  const isShifted = search.searchSettings.useSBMYear && SBM_CODES.includes(prefix)
+  const displayedYear = getStudentYear(props.student) + (isShifted ? SBM_YEAR_OFFSET : 0)
+  const year = settings.showYear ? `${displayedYear}` : ''
 
   const entry = origin.value?.value
   if (!entry) return year

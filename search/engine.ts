@@ -1,4 +1,5 @@
 import Fuse from 'fuse.js'
+import { FACULTY_SPLITS, SBM_CODES, SBM_YEAR_OFFSET } from './constants'
 import { calculateAgeMultiplier, getStudentYear } from './student'
 
 // Words shorter than this only match the start of a name, anything looser matches almost everyone
@@ -7,10 +8,6 @@ const MIN_FUZZY_LENGTH = 4
 const MAX_TOKENS = 8
 
 const DEFAULT_YEAR_LIMIT = 2016
-
-// SBM years are written 3 years after the admission year in the NIM
-const SBM_CODES = ['190', '192', '197']
-const SBM_YEAR_OFFSET = 3
 
 // The gaps between these are larger than MAX_RECENCY_BONUS, so a newer student
 // never outranks a better match
@@ -26,6 +23,8 @@ const MAX_POSITION_PENALTY = 0.03
 interface Entry {
   student: Student
   year: number
+  origins: string[] // ids of the major and the faculties the student belongs to
+  isSBM: boolean
   recency: number
   words: number[] // indices into the vocabulary
 }
@@ -34,17 +33,24 @@ interface ParsedQuery {
   words: string[]
   numbers: string[]
   years: number[]
-  prefixes: string[]
+  codes: { origin: string, year: number }[]
+}
+
+export interface SearchOptions {
+  filters?: SearchFilters
+  settings?: Partial<SearchConfig>
 }
 
 export interface SearchMatches {
   students: Student[]
+  // Matches that are only left out because of the year limit
+  hiddenByLimit: number
   // Only the students on the requested page need this, so it isn't done for every match
   highlight: (student: Student) => SearchResult
 }
 
 export interface SearchEngine {
-  search: (query: string, chips?: string[], settings?: Partial<SearchConfig>) => SearchMatches
+  search: (query: string, options?: SearchOptions) => SearchMatches
 }
 
 export function toWords(text: string): string[] {
@@ -58,18 +64,39 @@ export function toWords(text: string): string[] {
 
 export function createSearchEngine(
   students: Student[],
-  codeToID: Record<string, string>,
+  majors: Pick<Major, 'id' | 'faculty' | 'shortName'>[],
+  faculties: Pick<Faculty, 'id' | 'shortName'>[],
 ): SearchEngine {
-  const codes = new Map(Object.entries(codeToID))
+  // Faculties come last, so they win over majors
+  const originByCode = new Map<string, string>(
+    [...majors, ...faculties].map(({ shortName, id }) => [shortName, id]),
+  )
+  const facultyByMajor = new Map<string, string>(majors.map(({ id, faculty }) => [id, faculty]))
+
+  // The first 3 digits of the major NIM if they are known, otherwise those of the faculty NIM
+  function getCode({ tpbID, majorID }: Student): string {
+    const majorCode = majorID?.slice(0, 3)
+    return majorCode && facultyByMajor.has(majorCode) ? majorCode : tpbID.slice(0, 3)
+  }
+
+  function getOrigins(code: string, year: number): string[] {
+    const faculty = facultyByMajor.get(code)
+    if (faculty) return [code, faculty]
+    const split = FACULTY_SPLITS.find(split => split.code === code && year <= split.lastYear)
+    return split?.faculties ?? [code]
+  }
 
   // Names share most of their words, so matching the distinct words once per query
   // is much cheaper than matching every full name
   const wordIndices = new Map<string, number>()
   const entries: Entry[] = students.map(student => {
     const year = getStudentYear(student)
+    const code = getCode(student)
     return {
       student,
       year,
+      origins: getOrigins(code, year),
+      isSBM: SBM_CODES.includes(code),
       recency: calculateAgeMultiplier(year) * MAX_RECENCY_BONUS,
       words: toWords(student.name).map(word => {
         const known = wordIndices.get(word)
@@ -83,18 +110,18 @@ export function createSearchEngine(
   const vocabulary = [...wordIndices.keys()]
 
   function parse(query: string, useSBMYear?: boolean): ParsedQuery {
-    const prefixes: string[] = []
+    const codes: ParsedQuery['codes'] = []
 
     // take known codes out of the query, e.g. "if18", "if2018", "if 18", "if 2018", "stei-r18"
     const rest = query.replace(
       /([A-Z]{2,}(?:-[A-Z])?)\s?(?:20)?(\d{2})\b/gi,
       (match, code: string, yearSuffix: string) => {
-        const id = codes.get(code.toUpperCase())
-        if (!id) return match
+        const origin = originByCode.get(code.toUpperCase())
+        if (!origin) return match
 
-        const offset = useSBMYear && SBM_CODES.includes(id) ? SBM_YEAR_OFFSET : 0
-        const year = (Number.parseInt(yearSuffix, 10) - offset + 100) % 100
-        prefixes.push(id + year.toString().padStart(2, '0'))
+        const offset = useSBMYear && SBM_CODES.includes(origin) ? SBM_YEAR_OFFSET : 0
+        const year = 2000 + (Number.parseInt(yearSuffix, 10) - offset + 100) % 100
+        codes.push({ origin, year })
         return ' '
       },
     )
@@ -107,7 +134,7 @@ export function createSearchEngine(
 
     return {
       words,
-      prefixes,
+      codes,
       numbers: digits.filter(token => !isYear(token)),
       years: digits.filter(isYear).map(token => 2000 + Number.parseInt(token.slice(-2), 10)),
     }
@@ -154,11 +181,11 @@ export function createSearchEngine(
 
   function search(
     query: string,
-    chips: string[] = [],
-    settings: Partial<SearchConfig> = {},
+    { filters = { origins: [], years: [] }, settings = {} }: SearchOptions = {},
   ): SearchMatches {
     const { yearLimit = DEFAULT_YEAR_LIMIT, useSBMYear, prioritizeNewerStudents = true } = settings
-    const { words, numbers, years, prefixes } = parse(query, useSBMYear)
+    const { words, numbers, years, codes } = parse(query, useSBMYear)
+    const prefixes = codes.map(({ origin, year }) => `${origin}${String(year).slice(-2)}`)
     const wordScores = words.map(scoreVocabulary)
 
     function highlight(student: Student): SearchResult {
@@ -189,21 +216,34 @@ export function createSearchEngine(
       }
     }
 
-    const isEmpty = words.length + numbers.length + prefixes.length === 0
-    if (isEmpty && (query.trim() !== '' || chips.length === 0)) return { students: [], highlight }
+    const isEmpty = words.length + numbers.length + codes.length === 0
+    const hasFilters = filters.origins.length + filters.years.length > 0
+    if (isEmpty && (query.trim() !== '' || !hasFilters)) {
+      return { students: [], hiddenByLimit: 0, highlight }
+    }
 
-    const chipPrefixes = chips.map(chip => parse(chip, useSBMYear).prefixes)
+    // Asking for a year is more specific than the general limit
+    const hasLimit = filters.years.length + years.length + codes.length === 0
+    let hiddenByLimit = 0
     const matches: { entry: Entry, score: number }[] = []
 
     for (const entry of entries) {
-      const { student, year } = entry
-      if (year < yearLimit) continue
-      if (years.length > 0 && !years.includes(year)) continue
-      if (prefixes.length > 0 && !hasPrefix(student, prefixes)) continue
-      if (!chipPrefixes.every(chip => hasPrefix(student, chip))) continue
+      const { year, origins, isSBM } = entry
+      const displayedYear = useSBMYear && isSBM ? year + SBM_YEAR_OFFSET : year
+      if (filters.origins.length > 0 && !filters.origins.some(id => origins.includes(id))) continue
+      if (filters.years.length > 0 && !filters.years.includes(displayedYear)) continue
+      if (years.length > 0 && !years.includes(displayedYear)) continue
+      if (
+        codes.length > 0
+        && !codes.some(code => code.year === year && origins.includes(code.origin))
+      ) continue
 
       const score = scoreEntry(entry, wordScores, numbers)
       if (score === undefined) continue
+      if (hasLimit && year < yearLimit) {
+        hiddenByLimit += 1
+        continue
+      }
       matches.push({ entry, score: prioritizeNewerStudents ? score + entry.recency : score })
     }
 
@@ -214,7 +254,7 @@ export function createSearchEngine(
         || compareNames(a.entry.student.name, b.entry.student.name),
       )
       .map(({ entry }) => entry.student)
-    return { students, highlight }
+    return { students, hiddenByLimit, highlight }
   }
 
   return { search }
@@ -290,10 +330,6 @@ function mergeRanges(ranges: TextRange[]): TextRange[] {
     else merged.push([start, end])
   }
   return merged
-}
-
-function hasPrefix({ tpbID, majorID }: Student, prefixes: string[]): boolean {
-  return prefixes.some(prefix => tpbID.startsWith(prefix) || majorID?.startsWith(prefix))
 }
 
 function compareNames(a: string, b: string): number {
