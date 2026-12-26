@@ -12,8 +12,6 @@ const lightTokens = {
   'radius': '0.5rem',
   'background': '#ffffff',
   'foreground': '#111827',
-  'card': '#ffffff',
-  'card-foreground': '#111827',
   'popover': '#ffffff',
   'popover-foreground': '#111827',
   'primary': '#0f766e',
@@ -34,8 +32,6 @@ const lightTokens = {
 const darkTokens = {
   'background': '#111827',
   'foreground': '#d1d5db',
-  'card': '#1f2937',
-  'card-foreground': '#e5e7eb',
   'popover': '#1f2937',
   'popover-foreground': '#e5e7eb',
   'primary': '#2dd4bf',
@@ -56,7 +52,7 @@ const darkTokens = {
 const toCSS = (tokens: Record<string, string>) =>
   Object.entries(tokens).map(([name, value]) => `--${name}:${value};`).join('')
 
-const pairedColors = ['primary', 'secondary', 'muted', 'accent', 'destructive', 'popover', 'card']
+const pairedColors = ['primary', 'secondary', 'muted', 'accent', 'destructive', 'popover']
 
 const animationCSS = `
 @property --enter-opacity{syntax:"*";inherits:false;initial-value:1;}
@@ -65,10 +61,8 @@ const animationCSS = `
 @property --enter-y{syntax:"*";inherits:false;initial-value:0;}
 @property --exit-opacity{syntax:"*";inherits:false;initial-value:1;}
 @property --exit-scale{syntax:"*";inherits:false;initial-value:1;}
-@property --exit-x{syntax:"*";inherits:false;initial-value:0;}
-@property --exit-y{syntax:"*";inherits:false;initial-value:0;}
 @keyframes enter{from{opacity:var(--enter-opacity);transform:translate3d(var(--enter-x),var(--enter-y),0) scale(var(--enter-scale));}}
-@keyframes exit{to{opacity:var(--exit-opacity);transform:translate3d(var(--exit-x),var(--exit-y),0) scale(var(--exit-scale));}}
+@keyframes exit{to{opacity:var(--exit-opacity);transform:scale(var(--exit-scale));}}
 `
 
 export default defineConfig({
@@ -103,7 +97,6 @@ export default defineConfig({
             italic: true,
           },
         ],
-        monospace: 'Ubuntu Mono',
       },
     }),
   ],
@@ -119,17 +112,6 @@ export default defineConfig({
         DEFAULT: `var(--${name})`,
         foreground: `var(--${name}-foreground)`,
       }])),
-    },
-    animation: {
-      keyframes: {
-        wiggle: '{0%, 100% { transform: rotate(-2deg) } 50% { transform: rotate(2deg) }}',
-      },
-      duration: {
-        wiggle: '1s',
-      },
-      timingFns: {
-        wiggle: 'ease-in-out',
-      },
     },
   },
   // Like Tailwind, let [&>*]:w-full on a parent win over w-fit on the child: they are equally specific
@@ -152,10 +134,10 @@ export default defineConfig({
     ['animate-out', { animation: 'exit var(--un-duration,150ms) var(--un-ease,ease)' }],
     [/^fade-(in|out)-(\d+)$/, ([, dir, n]) => ({ [`--${dir === 'in' ? 'enter' : 'exit'}-opacity`]: `${Number(n) / 100}` })],
     [/^zoom-(in|out)-(\d+)$/, ([, dir, n]) => ({ [`--${dir === 'in' ? 'enter' : 'exit'}-scale`]: `${Number(n) / 100}` })],
-    [/^slide-(in-from|out-to)-(top|bottom|left|right)(?:-(\d+))?$/, ([, dir, side, n]) => {
+    [/^slide-in-from-(top|bottom|left|right)(?:-(\d+))?$/, ([, side, n]) => {
       const axis = side === 'top' || side === 'bottom' ? 'y' : 'x'
       const sign = side === 'top' || side === 'left' ? '-' : ''
-      return { [`--${dir === 'in-from' ? 'enter' : 'exit'}-${axis}`]: `${sign}${n ? `${Number(n) * 0.25}rem` : '100%'}` }
+      return { [`--enter-${axis}`]: `${sign}${n ? `${Number(n) * 0.25}rem` : '100%'}` }
     }],
   ],
   preflights: [{
