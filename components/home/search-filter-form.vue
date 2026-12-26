@@ -72,7 +72,7 @@ function onSubmit() {
               >
                 <UiComboboxItem
                   :value="faculty.id"
-                  :text-value="`${faculty.name} ${faculty.shortName}`"
+                  :text-value="`Semua ${faculty.shortName} ${faculty.name}`"
                 >
                   Semua {{ faculty.shortName }}
                   <UiComboboxItemIndicator>
