@@ -17,14 +17,17 @@ describe('encodeSearchLink', () => {
 })
 
 describe('decodeSearchLink', () => {
+  // what the router does before the page sees the hash
+  const open = (hash: string) => decodeSearchLink(decodeURIComponent(hash))
+
   it('restores everything, whatever the query contains', () => {
     const link: SearchLink = {
       ...LINK,
-      query: 'budi & réna, #1 50%+',
+      query: 'budi & réna, #1 50%+ %26',
       sort: 'newest',
       settings: { yearLimit: 2014, useSBMYear: true },
     }
-    expect(decodeSearchLink(encodeSearchLink(link))).toEqual(link)
+    expect(open(encodeSearchLink(link))).toEqual(link)
   })
 
   it('drops invalid and repeated values', () => {

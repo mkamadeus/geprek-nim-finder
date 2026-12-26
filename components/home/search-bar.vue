@@ -10,8 +10,7 @@ const searchDebounced = useDebounceFn(() => search.search(), 500)
 const router = useRouter()
 
 function openLink(): boolean {
-  // not route.hash, which is already decoded and breaks queries containing "&"
-  const link = decodeSearchLink(window.location.hash)
+  const link = decodeSearchLink(router.currentRoute.value.hash)
   if (!link) return false
   search.openLink(link)
   // take the searched name out of the address bar
@@ -24,8 +23,7 @@ onMounted(() => {
   // otherwise run the search restored from the previous visit
   if (!openLink()) search.restore()
 })
-// A link opened while already on the page doesn't mount it again. On the hashchange event
-// the router is still busy with the new hash, and would ignore the request to remove it
+// a link opened while already on the page doesn't mount it again
 watch(() => router.currentRoute.value.hash, openLink)
 
 const searchInput = useTemplateRef<ComponentPublicInstance>('searchInput')

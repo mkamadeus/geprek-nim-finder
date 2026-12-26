@@ -21,10 +21,13 @@ export function encodeSearchLink({ query, filters, sort, settings }: SearchLink)
   if (sort !== 'relevance') params.set('sort', sort)
   params.set('limit', String(settings.yearLimit))
   params.set('sbm', settings.useSBMYear ? '1' : '0')
-  return `#${params.toString().replaceAll('%2C', ',')}`
+  // The router decodes the hash once before the page can read it, so the characters that
+  // have a meaning in here ("&", "+", and "%") are encoded twice
+  return `#${params.toString().replaceAll('%2C', ',').replace(/%(?=26|2B|25)/g, '%25')}`
 }
 
-// Links can be edited or outdated, so anything invalid is left out
+// Takes the hash as the router gives it, decoded once. Links can be edited or outdated,
+// so anything invalid is left out
 export function decodeSearchLink(hash: string): SearchLink | null {
   const params = new URLSearchParams(hash.replace(/^#/, ''))
   const list = (key: string) => [...new Set(params.get(key)?.split(',') ?? [])]
