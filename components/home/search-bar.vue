@@ -4,8 +4,10 @@ import { decodeSearchLink } from '~/search/link'
 
 const search = useSearch()
 
-// debounce query
-const searchDebounced = useDebounceFn(() => search.search(), 500)
+// Enter and filters search at once and end the typing, so there is nothing left to do then
+const searchDebounced = useDebounceFn(() => {
+  if (search.isTyping) search.search()
+}, 200)
 
 const router = useRouter()
 
@@ -28,12 +30,28 @@ watch(() => router.currentRoute.value.hash, openLink)
 
 const searchInput = useTemplateRef<ComponentPublicInstance>('searchInput')
 
+function focusInput() {
+  searchInput.value?.$el.focus()
+}
+
+function clearQuery() {
+  search.query = ''
+  search.search()
+  focusInput()
+}
+
+function onEscape(event: KeyboardEvent) {
+  if (!search.query) return
+  event.preventDefault()
+  clearQuery()
+}
+
 function onKeydown(event: KeyboardEvent) {
   if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return
   const target = event.target as HTMLElement
   if (target.closest('input, textarea, select, [contenteditable], [role=dialog], [role=listbox]')) return
   event.preventDefault()
-  searchInput.value?.$el.focus()
+  focusInput()
 }
 useEventListener('keydown', onKeydown)
 
@@ -59,8 +77,23 @@ useEventListener('keydown', onKeydown)
         placeholder="Ketik nama, NIM, atau kode jurusan..."
         aria-label="Cari mahasiswa"
         @input="search.isTyping = true; searchDebounced()"
+        @keydown.esc="onEscape"
       />
       <UiInputGroupAddon
+        v-if="search.query"
+        align="inline-end"
+      >
+        <UiInputGroupButton
+          type="button"
+          size="icon-xs"
+          aria-label="Hapus teks pencarian"
+          @click="clearQuery"
+        >
+          <span class="i-carbon-close size-4" />
+        </UiInputGroupButton>
+      </UiInputGroupAddon>
+      <UiInputGroupAddon
+        v-else
         align="inline-end"
         class="hidden md:flex md:group-focus-within/input-group:hidden"
       >

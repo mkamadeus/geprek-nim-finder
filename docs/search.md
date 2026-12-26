@@ -6,7 +6,7 @@ The download starts when the home page opens. A search made before it finishes w
 
 ## From keystroke to results
 
-1. The search bar waits 500 ms after the last keystroke, then searches if the query has at least 2 characters or a filter is set.
+1. The search bar waits 200 ms after the last keystroke, then searches if the query has at least 2 characters or a filter is set. Enter searches at once.
 2. Changing a filter or the sort order, or changing a setting that affects search, searches again at once.
 3. The worker returns 10 results per page. "Geprek lagi!" loads the next page with the same query, filters, sort order, and settings.
 

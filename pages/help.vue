@@ -48,7 +48,8 @@
       Cari nama dan NIM mahasiswa ITB dengan mengetik minimal 2 karakter. Angkatan yang
       lebih lama dari batas angkatan di <NuxtLink to="/settings">Pengaturan</NuxtLink> tidak
       ditampilkan, kecuali jika tahun angkatan dipilih atau diketik. Data yang ditampilkan bersifat publik dan tidak mengandung informasi
-      pribadi sensitif. Tekan <code class="help-code">/</code> untuk langsung ke kolom pencarian.
+      pribadi sensitif. Tekan <code class="help-code">/</code> untuk langsung ke kolom pencarian,
+      dan <code class="help-code">Esc</code> untuk mengosongkannya.
     </p>
 
     <div class="space-y-4">
