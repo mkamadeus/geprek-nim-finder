@@ -203,7 +203,7 @@ function tryExample(example: string) {
         type="button"
         variant="link"
         size="xs"
-        class="h-auto px-1"
+        class="h-auto px-0"
         @click="search.showAllYears()"
       >
         Tampilkan
