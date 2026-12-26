@@ -42,25 +42,9 @@ const { copyWithNotification } = useCopyNotification()
 </script>
 
 <template>
-  <div
-    bg="hover:muted/50"
-    p="y-1 x-2"
-    m="y-0.5"
-    min-h-13
-    flex
-    items-center
-    justify-between
-    rounded-lg
-    space-x-2
-  >
-    <div min-w-0>
-      <div
-        text="sm md:base dark:gray-200"
-        flex
-        items-center
-        font-medium
-        space-x-2
-      >
+  <UiItem class="my-0.5 min-h-13 flex-nowrap justify-between gap-2 rounded-lg px-2 py-1 hover:bg-muted/50">
+    <UiItemContent class="min-w-0 gap-0">
+      <UiItemTitle class="w-auto text-sm md:text-base">
         <button
           type="button"
           text-left
@@ -87,22 +71,12 @@ const { copyWithNotification } = useCopyNotification()
         >
           <div class="i-carbon-star-filled" />
         </NuxtLink>
-      </div>
-      <div
-        text="xs md:sm dark:gray-300"
-        select-none
-        font-300
-        italic
-      >
+      </UiItemTitle>
+      <UiItemDescription class="line-clamp-none text-xs font-300 italic select-none md:text-sm">
         {{ originLabel }}
-      </div>
-    </div>
-    <div
-      text="xs md:sm muted-foreground"
-      flex="~ col"
-      shrink-0
-      select-none
-    >
+      </UiItemDescription>
+    </UiItemContent>
+    <UiItemActions class="shrink-0 flex-col items-end gap-0 text-xs text-muted-foreground select-none md:text-sm">
       <button
         v-if="student.majorID"
         type="button"
@@ -126,6 +100,6 @@ const { copyWithNotification } = useCopyNotification()
           :ranges="student.highlights.tpbID"
         />
       </button>
-    </div>
-  </div>
+    </UiItemActions>
+  </UiItem>
 </template>
