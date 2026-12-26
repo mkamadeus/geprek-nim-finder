@@ -133,6 +133,22 @@ function setMajorMode(value: unknown) {
           aria-describedby="use-sbm-year-description"
         />
       </UiField>
+      <!-- HIGHLIGHT SETTINGS -->
+      <UiField orientation="horizontal">
+        <UiFieldContent>
+          <UiFieldLabel for="show-highlights">
+            Sorot hasil pencarian
+          </UiFieldLabel>
+          <UiFieldDescription id="show-highlights-description">
+            Tandai bagian nama dan NIM yang cocok dengan pencarian.
+          </UiFieldDescription>
+        </UiFieldContent>
+        <UiSwitch
+          id="show-highlights"
+          v-model="settings.showHighlights"
+          aria-describedby="show-highlights-description"
+        />
+      </UiField>
     </UiFieldGroup>
   </ClientOnly>
 </template>

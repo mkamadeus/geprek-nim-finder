@@ -5,6 +5,7 @@ export const useSettings = defineStore('settings', {
       majorMode: 'LONG' as MajorMode,
       showYear: true,
       useSBMYear: false,
+      showHighlights: true,
     }
   },
   persist: {

@@ -6,6 +6,7 @@ declare global {
     majorMode: MajorMode
     showYear: boolean
     useSBMYear: boolean
+    showHighlights: boolean
   }
 }
 

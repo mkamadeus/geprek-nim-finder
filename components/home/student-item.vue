@@ -42,6 +42,10 @@ const originLabel = computed(() => {
   }
 })
 
+const highlights = computed<SearchResult['highlights']>(() =>
+  settings.showHighlights ? props.student.highlights : { name: [], tpbID: [], majorID: [] },
+)
+
 const { copyWithNotification } = useCopyNotification()
 </script>
 
@@ -61,7 +65,7 @@ const { copyWithNotification } = useCopyNotification()
         >
           <HighlightedText
             :text="student.name"
-            :ranges="student.highlights.name"
+            :ranges="highlights.name"
           />
         </button>
         <!-- A `text` attribute on a link sets HTMLAnchorElement.text and wipes its content -->
@@ -90,7 +94,7 @@ const { copyWithNotification } = useCopyNotification()
       >
         <HighlightedText
           :text="student.majorID"
-          :ranges="student.highlights.majorID"
+          :ranges="highlights.majorID"
         />
       </button>
       <button
@@ -101,7 +105,7 @@ const { copyWithNotification } = useCopyNotification()
       >
         <HighlightedText
           :text="student.tpbID"
-          :ranges="student.highlights.tpbID"
+          :ranges="highlights.tpbID"
         />
       </button>
     </UiItemActions>

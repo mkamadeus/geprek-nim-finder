@@ -48,7 +48,7 @@ Fuse alone is too generous with short names: it also matches `budi` to "Yudistir
 
 ## Highlighting
 
-Each result says which parts matched, and `components/highlighted-text.vue` marks them. A typed part is marked exactly, and a fuzzy match marks the whole word. Codes such as `if18` mark the start of the NIM. It only does so if the NIM starts with the code of the typed major or faculty. Filters and years mark nothing.
+Each result says which parts matched, and `components/highlighted-text.vue` marks them. A typed part is marked exactly, and a fuzzy match marks the whole word. Codes such as `if18` mark the start of the NIM. It only does so if the NIM starts with the code of the typed major or faculty. Filters and years mark nothing. The "Sorot hasil pencarian" setting turns the marks off.
 
 ## Ranking
 
