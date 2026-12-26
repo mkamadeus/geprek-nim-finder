@@ -1,7 +1,7 @@
 import { fetchMajors } from '~/search/data'
 
 // Fetched while prerendering, browsers read it from the page payload
-export async function useMajors(facultyId?: MaybeRefOrGetter<FacultyID | undefined>) {
+export async function useMajors() {
   const nuxtApp = useNuxtApp()
   const { data, error } = await useAsyncData<Record<string, Major>>(
     'majors',
@@ -19,15 +19,7 @@ export async function useMajors(facultyId?: MaybeRefOrGetter<FacultyID | undefin
     })
   }
 
-  // derive the filtered list, `data` is shared with every other user of this key
-  return computed(() => {
-    const faculty = toValue(facultyId)
-    if (!faculty || !data.value) return data.value
-
-    return Object.fromEntries(
-      Object.entries(data.value).filter(([_id, major]) => major.faculty === faculty),
-    )
-  })
+  return data
 }
 
 export async function useMajor(id: MajorID) {

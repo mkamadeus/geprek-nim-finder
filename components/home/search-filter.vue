@@ -2,35 +2,33 @@
 const search = useSearch()
 
 const isOpen = ref(false)
-const faculty = ref<FacultyID>()
-const major = ref<MajorID>()
+// a faculty or a major, their ids never overlap
+const origin = ref<FacultyID | MajorID>()
 const year = ref<string>()
 
 const faculties = await useFaculties()
-const facultyOptions = computed(() => Object.values(faculties.value ?? {}))
+const majors = await useMajors()
 
-const majors = await useMajors(faculty)
-const majorOptions = computed(() => Object.values(majors.value ?? {}))
+const groups = computed(() => Object.values(faculties.value ?? {}).map(faculty => ({
+  faculty,
+  majors: Object.values(majors.value ?? {}).filter(major => major.faculty === faculty.id),
+})))
 
 const years = ['17', '18', '19', '20', '21', '22', '23']
 
-// the major is optional: without one, the chip covers the whole faculty
-const chip = computed(() => {
-  if (!faculty.value || !year.value) return undefined
-  const code = major.value
-    ? majors.value?.[major.value]?.shortName
-    : faculties.value?.[faculty.value]?.shortName
-  return code && `${code}${year.value}`
+const selected = computed(() => {
+  if (!origin.value) return undefined
+  return majors.value?.[origin.value] ?? faculties.value?.[origin.value]
 })
 
-watch(faculty, () => {
-  major.value = undefined
-})
+const chip = computed(() =>
+  selected.value && year.value ? `${selected.value.shortName}${year.value}` : undefined,
+)
 
 // start with an empty form every time
 watch(isOpen, () => {
   if (!isOpen.value) return
-  faculty.value = undefined
+  origin.value = undefined
   year.value = undefined
 })
 
@@ -63,51 +61,63 @@ function onSubmit() {
       <form @submit.prevent="onSubmit">
         <UiFieldGroup class="gap-4">
           <UiField>
-            <UiFieldLabel for="filter-faculty">
-              Fakultas
+            <UiFieldLabel for="filter-origin">
+              Fakultas atau jurusan
             </UiFieldLabel>
-            <UiSelect v-model="faculty">
-              <UiSelectTrigger
-                id="filter-faculty"
-                class="w-full"
-              >
-                <UiSelectValue placeholder="Pilih fakultas..." />
-              </UiSelectTrigger>
-              <UiSelectContent class="max-h-[min(20rem,var(--reka-select-content-available-height))]">
-                <UiSelectItem
-                  v-for="{ id, name } in facultyOptions"
-                  :key="id"
-                  :value="id"
+            <UiCombobox v-model="origin">
+              <UiComboboxAnchor class="w-full">
+                <UiComboboxTrigger
+                  as-child
+                  :aria-label="`Fakultas atau jurusan: ${selected?.name ?? 'belum dipilih'}`"
                 >
-                  {{ name }}
-                </UiSelectItem>
-              </UiSelectContent>
-            </UiSelect>
-          </UiField>
-          <UiField v-if="faculty">
-            <UiFieldLabel for="filter-major">
-              Jurusan (opsional)
-            </UiFieldLabel>
-            <UiSelect
-              :key="faculty"
-              v-model="major"
-            >
-              <UiSelectTrigger
-                id="filter-major"
-                class="w-full"
-              >
-                <UiSelectValue placeholder="Pilih jurusan..." />
-              </UiSelectTrigger>
-              <UiSelectContent class="max-h-[min(20rem,var(--reka-select-content-available-height))]">
-                <UiSelectItem
-                  v-for="{ id, name } in majorOptions"
-                  :key="id"
-                  :value="id"
-                >
-                  {{ name }}
-                </UiSelectItem>
-              </UiSelectContent>
-            </UiSelect>
+                  <UiButton
+                    id="filter-origin"
+                    type="button"
+                    variant="outline"
+                    class="w-full justify-between font-normal"
+                  >
+                    <span class="truncate">{{ selected?.name ?? 'Pilih fakultas atau jurusan...' }}</span>
+                    <span class="i-carbon-chevron-down size-4 opacity-50" />
+                  </UiButton>
+                </UiComboboxTrigger>
+              </UiComboboxAnchor>
+              <UiComboboxList class="w-(--reka-combobox-trigger-width)">
+                <!-- An empty display value: otherwise the raw id is filled in and filters the list -->
+                <UiComboboxInput
+                  placeholder="Cari..."
+                  :display-value="() => ''"
+                />
+                <UiComboboxViewport>
+                  <UiComboboxEmpty>Tidak ditemukan.</UiComboboxEmpty>
+                  <UiComboboxGroup
+                    v-for="{ faculty, majors: items } in groups"
+                    :key="faculty.id"
+                    :heading="faculty.name"
+                  >
+                    <UiComboboxItem
+                      :value="faculty.id"
+                      :text-value="`${faculty.name} ${faculty.shortName}`"
+                    >
+                      Semua {{ faculty.shortName }}
+                      <UiComboboxItemIndicator>
+                        <span class="i-carbon-checkmark block size-4" />
+                      </UiComboboxItemIndicator>
+                    </UiComboboxItem>
+                    <UiComboboxItem
+                      v-for="major in items"
+                      :key="major.id"
+                      :value="major.id"
+                      :text-value="`${major.name} ${major.shortName}`"
+                    >
+                      {{ major.name }}
+                      <UiComboboxItemIndicator>
+                        <span class="i-carbon-checkmark block size-4" />
+                      </UiComboboxItemIndicator>
+                    </UiComboboxItem>
+                  </UiComboboxGroup>
+                </UiComboboxViewport>
+              </UiComboboxList>
+            </UiCombobox>
           </UiField>
           <UiField>
             <UiFieldLabel for="filter-year">
