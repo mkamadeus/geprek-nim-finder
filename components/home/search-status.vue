@@ -47,9 +47,7 @@ function tryExample(example: string) {
       text="muted-foreground xs"
       flex="~"
       items-center
-      justify-center
       gap-2
-      italic
     >
       <span>
         {{ search.pagination.total }} hasil<template v-if="search.pagination.showing < search.pagination.total">
@@ -82,15 +80,13 @@ function tryExample(example: string) {
     <!-- WHEN IDLE -->
     <div
       v-else-if="status === 'idle'"
-      text="center muted-foreground xs"
+      text="muted-foreground xs"
       flex="~ col"
-      items-center
       gap-3
     >
       <div
         flex="~ wrap"
         items-center
-        justify-center
         gap-2
       >
         Coba cari:
@@ -105,7 +101,7 @@ function tryExample(example: string) {
           {{ example }}
         </UiButton>
       </div>
-      <div italic>
+      <div>
         v3.0.0-rc. Data kurang lengkap?
         <NuxtLink
           underline="~ dotted"
@@ -197,8 +193,9 @@ function tryExample(example: string) {
     <!-- HIDDEN BY THE YEAR LIMIT -->
     <div
       v-if="(status === 'showing' || status === 'none') && search.pagination.hidden > 0"
-      text="center muted-foreground xs"
+      text="muted-foreground xs"
       mt-1
+      :class="{ 'text-center': status === 'none' }"
     >
       {{ search.pagination.hidden }} hasil disembunyikan oleh batas angkatan
       {{ search.searchSettings.yearLimit }}.
