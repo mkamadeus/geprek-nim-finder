@@ -142,6 +142,8 @@ export default defineConfig({
     },
   ],
   rules: [
+    // wind4 only accepts container names without a hyphen, shadcn-vue has @container/field-group
+    [/^@container\/([\w-]+)$/, ([, name]) => ({ 'container-type': 'inline-size', 'container-name': name })],
     // The tw-animate-css classes that shadcn-vue uses
     ['animate-in', { animation: 'enter var(--un-duration,150ms) var(--un-ease,ease)' }],
     ['animate-out', { animation: 'exit var(--un-duration,150ms) var(--un-ease,ease)' }],

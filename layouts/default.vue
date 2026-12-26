@@ -62,7 +62,13 @@ const navHeader = computed(() => navigations[String(route.name)] ?? home.value)
 
     <!-- Copy Notifications -->
     <ClientOnly>
-      <CopyNotifications />
+      <UiSonner
+        position="top-right"
+        :duration="3000"
+        close-button
+        :toast-options="{ closeButtonAriaLabel: 'Tutup notifikasi' }"
+        container-aria-label="Notifikasi"
+      />
     </ClientOnly>
   </div>
 </template>

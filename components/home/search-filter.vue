@@ -1,15 +1,4 @@
 <script setup lang="ts">
-import {
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogOverlay,
-  DialogPortal,
-  DialogRoot,
-  DialogTitle,
-  DialogTrigger,
-} from 'reka-ui'
-
 const search = useSearch()
 
 const isOpen = ref(false)
@@ -53,68 +42,30 @@ function onSubmit() {
 </script>
 
 <template>
-  <DialogRoot v-model:open="isOpen">
-    <DialogTrigger
-      aria-label="Filter pencarian"
-      bg="gray-200/70 dark:gray-700/70 hover:gray-200 hover:dark:gray-700"
-      transition="~ duration-150"
-      text="gray-500 dark:gray-500"
-      outline="none focus-visible:2 focus-visible:teal-500"
-      h-10
-      w-10
-      flex
-      shrink-0
-      items-center
-      justify-center
-      rounded-2
-    >
-      <div class="i-carbon-settings-adjust" />
-    </DialogTrigger>
-    <DialogPortal>
-      <DialogOverlay
-        fixed
-        inset-0
-        z-30
-        bg="black/20"
-      />
-      <DialogContent
-        pos="left-[50%] top-[50%]"
-        max-h="85vh"
-        max-w="450px"
-        translate="x-[-50%] y-[-50%]"
-        bg="white dark:gray-800"
-        p="5"
-        font="body"
-        fixed
-        z-50
-        w="90%"
-        overflow-y-auto
-        rounded
-        shadow
-        focus:outline-none
+  <UiDialog v-model:open="isOpen">
+    <UiDialogTrigger as-child>
+      <UiButton
+        variant="secondary"
+        size="icon-lg"
+        class="rounded-lg text-muted-foreground"
+        aria-label="Filter pencarian"
       >
-        <DialogTitle
-          text="black dark:gray-100 lg"
-          font="semibold"
-        >
-          Filter
-        </DialogTitle>
-        <DialogDescription
-          text="gray-400 dark:gray-500 sm"
-        >
+        <span class="i-carbon-settings-adjust size-4" />
+      </UiButton>
+    </UiDialogTrigger>
+    <UiDialogContent class="max-h-[85vh] overflow-y-auto sm:max-w-md">
+      <UiDialogHeader>
+        <UiDialogTitle>Filter</UiDialogTitle>
+        <UiDialogDescription>
           Filter pencarian berdasarkan jurusan, angkatan, dan lain-lain.
-        </DialogDescription>
-        <form
-          mt-5
-          space-y-4
-          @submit.prevent="onSubmit"
-        >
-          <div space-y-1>
-            <label
-              for="filter-faculty"
-              block
-              text="sm gray-700 dark:gray-300"
-            >Fakultas</label>
+        </UiDialogDescription>
+      </UiDialogHeader>
+      <form @submit.prevent="onSubmit">
+        <UiFieldGroup class="gap-4">
+          <UiField>
+            <UiFieldLabel for="filter-faculty">
+              Fakultas
+            </UiFieldLabel>
             <UiSelect v-model="faculty">
               <UiSelectTrigger
                 id="filter-faculty"
@@ -132,16 +83,11 @@ function onSubmit() {
                 </UiSelectItem>
               </UiSelectContent>
             </UiSelect>
-          </div>
-          <div
-            v-if="faculty"
-            space-y-1
-          >
-            <label
-              for="filter-major"
-              block
-              text="sm gray-700 dark:gray-300"
-            >Jurusan (opsional)</label>
+          </UiField>
+          <UiField v-if="faculty">
+            <UiFieldLabel for="filter-major">
+              Jurusan (opsional)
+            </UiFieldLabel>
             <UiSelect
               :key="faculty"
               v-model="major"
@@ -162,13 +108,11 @@ function onSubmit() {
                 </UiSelectItem>
               </UiSelectContent>
             </UiSelect>
-          </div>
-          <div space-y-1>
-            <label
-              for="filter-year"
-              block
-              text="sm gray-700 dark:gray-300"
-            >Tahun</label>
+          </UiField>
+          <UiField>
+            <UiFieldLabel for="filter-year">
+              Tahun
+            </UiFieldLabel>
             <UiSelect v-model="year">
               <UiSelectTrigger
                 id="filter-year"
@@ -186,35 +130,16 @@ function onSubmit() {
                 </UiSelectItem>
               </UiSelectContent>
             </UiSelect>
-          </div>
-          <div
-            flex="~"
-            justify-end
+          </UiField>
+          <UiButton
+            type="submit"
+            class="self-end"
+            :disabled="!chip"
           >
-            <UiButton
-              type="submit"
-              :disabled="!chip"
-            >
-              Tambahkan
-            </UiButton>
-          </div>
-        </form>
-        <DialogClose
-          aria-label="Tutup"
-          pos="absolute right-3 top-3"
-          text="gray-500 dark:gray-300"
-          bg="hover:gray-200 dark:hover:gray-700"
-          outline="none focus-visible:2 focus-visible:teal-500"
-          h-6
-          w-6
-          inline-flex
-          items-center
-          justify-center
-          rounded-full
-        >
-          <div class="i-carbon-close" />
-        </DialogClose>
-      </DialogContent>
-    </DialogPortal>
-  </DialogRoot>
+            Tambahkan
+          </UiButton>
+        </UiFieldGroup>
+      </form>
+    </UiDialogContent>
+  </UiDialog>
 </template>
