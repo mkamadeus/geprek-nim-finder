@@ -1,9 +1,9 @@
-import { defineVitestConfig } from '@nuxt/test-utils/config'
+import { defineConfig } from 'vitest/config'
 
-export default defineVitestConfig({
+export default defineConfig({
+  // Resolves ~/ like Nuxt does
+  resolve: { tsconfigPaths: true },
   test: {
-    environment: 'nuxt',
-    // Include both unit tests and Nuxt-specific tests
-    include: ['tests/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
+    include: ['tests/**/*.test.ts'],
   },
 })

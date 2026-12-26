@@ -54,8 +54,6 @@ function onKeydown(event: KeyboardEvent) {
   focusInput()
 }
 useEventListener('keydown', onKeydown)
-
-// const { t } = useI18n();
 </script>
 
 <template>

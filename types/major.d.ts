@@ -51,7 +51,6 @@ declare global {
       | '190'
       | '192'
 
-  // TODO: to implement locales
   interface Major {
     id: MajorID
     faculty: FacultyID
@@ -64,7 +63,6 @@ declare global {
     faculty: FacultyID
     short_name: string
     name: string
-    locales: unknown
   }
 }
 

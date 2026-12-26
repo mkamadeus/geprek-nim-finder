@@ -14,36 +14,11 @@ const majorModes: { value: MajorMode, label: string }[] = [
 function setMajorMode(value: unknown) {
   if (value) settings.majorMode = value as MajorMode
 }
-
-// const { t, locale } = useI18n();
-
-// const locale = useLocalStorage('geprek-locale', 'id')
 </script>
 
 <template>
   <ClientOnly>
     <UiFieldGroup class="gap-4">
-      <!-- LANGUAGE SETTINGS -->
-      <!-- <UiField orientation="responsive">
-        <UiFieldContent>
-          <UiFieldLabel for="locale">
-            Bahasa
-          </UiFieldLabel>
-          <UiFieldDescription id="locale-description">
-            Pilih bahasa yang ingin digunakan.
-          </UiFieldDescription>
-        </UiFieldContent>
-        <UiSelect v-model="locale">
-          <UiSelectTrigger id="locale" class="@md/field-group:min-w-40" aria-describedby="locale-description">
-            <UiSelectValue />
-          </UiSelectTrigger>
-          <UiSelectContent>
-            <UiSelectItem value="id">🇮🇩 ID</UiSelectItem>
-            <UiSelectItem value="en">🇺🇸 EN</UiSelectItem>
-            <UiSelectItem value="cn">🇨🇳 CN</UiSelectItem>
-          </UiSelectContent>
-        </UiSelect>
-      </UiField> -->
       <!-- YEAR LIMIT SETTINGS -->
       <UiField orientation="responsive">
         <UiFieldContent>

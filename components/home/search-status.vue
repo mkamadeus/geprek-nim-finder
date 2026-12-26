@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { YEARS_WITHOUT_MAJORS } from '~/search/constants'
 
-// const { t } = useI18n();
 const search = useSearch()
 
 const EXAMPLES = ['IF18', 'budi 2018', '13518']

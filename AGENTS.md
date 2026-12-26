@@ -55,6 +55,5 @@ The app uses the flat Nuxt 3 directory layout: `components/`, `pages/`, and the 
 - Files in `search/` only use relative imports, because the worker bundle can't use Nuxt aliases or auto-imports. Import from `search/` explicitly, as it isn't auto-imported.
 - Copy reactive values before passing them to `searchStudents`: `postMessage` can't clone them.
 - Ranking depends on the gaps between the score constants in `search/engine.ts`. Read [docs/search.md](docs/search.md) before changing them.
-- i18n is switched off. `locales/`, the i18n packages, and the commented-out config in `nuxt.config.ts` and `pages/settings.vue` are kept on purpose.
 - TypeScript stays on 6.x until `typescript-eslint` supports 7.
 - Dependency build scripts are blocked unless listed under `allowBuilds` in `pnpm-workspace.yaml`.
