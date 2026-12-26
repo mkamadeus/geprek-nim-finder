@@ -29,7 +29,7 @@ Filters combine with the query: a student must match the query, one of the chose
 - **STEI students admitted up to 2021 without a major** count in both STEI-R and STEI-K, because their NIM can't tell them apart. From 2022 it does.
 - **SBM years** in the filter, and next to a word in the query, follow the "Tahun Kelulusan SBM" setting, like the years shown in the results.
 
-Students admitted before the year limit are left out unless a year is chosen or typed. The engine counts the matches that the limit hides.
+Students admitted before the year limit are left out unless a year is chosen or typed. The engine counts the matches that the limit hides, so the page can offer to show them. That lasts until the page is reloaded or the limit or the SBM setting is changed.
 
 Case, accents, and punctuation are ignored. Only the first 8 distinct words and numbers count.
 
@@ -70,5 +70,5 @@ A student's score is the average over all words and numbers in the query. Number
 ## Known gaps
 
 - **Different first letters aren't treated as typos:** `kristian` doesn't find "Cristian".
-- **2023 has no majors yet.** The dataset only has faculty NIMs for that year, so `if23` finds nothing but `stei-k23` works.
+- **2023 has no majors yet.** The dataset only has faculty NIMs for that year, so `if23` finds nothing but `stei-k23` works. If the filters ask for such a year and a major, the page offers to search the faculty instead (`YEARS_WITHOUT_MAJORS` in `search/constants.ts`).
 - **Alternative faculty names** in the dataset, such as `STEI` for STEI-R, aren't recognised as codes.

@@ -11,6 +11,11 @@ function loadMore() {
   if (!search.isLoading) search.fetchNextPage()
 }
 
+const loadMoreLabel = computed(() => {
+  if (search.isLoading) return 'Memuat...'
+  return search.hasError ? 'Gagal memuat. Coba lagi' : 'Geprek lagi!'
+})
+
 function onBeforeEnter(el: Element) {
   $gsap.set(el, { opacity: 0, height: 0, overflow: 'hidden' })
 }
@@ -82,7 +87,7 @@ function onLeave(el: Element, done: GSAPCallback) {
         @click="loadMore"
       >
         <UiSpinner v-if="search.isLoading" />
-        {{ search.isLoading ? 'Memuat...' : 'Geprek lagi!' }}
+        {{ loadMoreLabel }}
       </UiButton>
     </div>
   </div>

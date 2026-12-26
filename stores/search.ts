@@ -110,6 +110,12 @@ export const useSearch = defineStore('search', () => {
     await setFilters(NO_FILTERS)
   }
 
+  // Lasts as long as the other overrides, the saved limit stays the same
+  async function showAllYears() {
+    overrides.value = { ...overrides.value, yearLimit: ADMISSION_YEARS[0]! }
+    await search()
+  }
+
   async function setSort(value: SearchSort) {
     sort.value = value
     await search()
@@ -179,5 +185,6 @@ export const useSearch = defineStore('search', () => {
     setFilters,
     clearFilters,
     setSort,
+    showAllYears,
   }
 })

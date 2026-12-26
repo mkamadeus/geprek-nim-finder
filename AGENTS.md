@@ -44,7 +44,7 @@ The app uses the flat Nuxt 3 directory layout: `components/`, `pages/`, and the 
 
 - A NIM is 8 digits: a 3-digit faculty or major code, a 2-digit admission year, and a 3-digit sequence number. `13518035` is major 135 (IF), 2018, number 035.
 - Students have a `tpbID` from their first year, starting with a faculty code, and a `majorID` once they enter a major. `majorID` can be null.
-- To add a year, add its file to `STUDENT_JSON_LIST` in `search/constants.ts`. The year filter follows from it.
+- To add a year, add its file to `STUDENT_JSON_LIST` in `search/constants.ts`. The year filter follows from it. Once a year in `YEARS_WITHOUT_MAJORS` gets majors, remove it there.
 - STEI split into STEI-R (165) and STEI-K (196). Students admitted up to 2021 without a major count in both, see `FACULTY_SPLITS`.
 - The dataset contains real names. Don't copy rows into tests, docs, or logs; make up examples.
 
