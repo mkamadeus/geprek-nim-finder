@@ -19,7 +19,7 @@ class FakeWorker {
 }
 
 function respond(totalResults: number): SearchResponseBody {
-  return { results: [], metadata: { page: 1, totalPages: 1, totalResults, hiddenByLimit: 0 } }
+  return { results: [], metadata: { totalResults, hiddenByLimit: 0 } }
 }
 
 beforeEach(() => {

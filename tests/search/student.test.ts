@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 
-// Import the functions we want to test using Nuxt's path resolution
-import { getStudentYear, calculateAgeMultiplier, getStudentWithYearData } from '~/search/student'
+import { getStudentYear, calculateAgeMultiplier } from '~/search/student'
 
 describe('Student Repository - Year-based Functions', () => {
   beforeEach(() => {
@@ -74,76 +73,6 @@ describe('Student Repository - Year-based Functions', () => {
 
       const extremelyOldMultiplier = calculateAgeMultiplier(1990)
       expect(extremelyOldMultiplier).toBe(0.1)
-    })
-  })
-
-  describe('getStudentWithYearData', () => {
-    it('should return student with year and age multiplier data', () => {
-      const student: Student = {
-        name: 'Alice Johnson',
-        tpbID: '16522001',
-        majorID: '13522001',
-      }
-
-      const studentWithYearData = getStudentWithYearData(student)
-
-      expect(studentWithYearData).toEqual({
-        name: 'Alice Johnson',
-        tpbID: '16522001',
-        majorID: '13522001',
-        year: 2022,
-        ageMultiplier: expect.closeTo(0.64),
-      })
-    })
-
-    it('should calculate correct data for TPB-only students', () => {
-      const student: Student = {
-        name: 'Bob Wilson',
-        tpbID: '16523002',
-        majorID: null,
-      }
-
-      const studentWithYearData = getStudentWithYearData(student)
-
-      expect(studentWithYearData).toEqual({
-        name: 'Bob Wilson',
-        tpbID: '16523002',
-        majorID: null,
-        year: 2023,
-        ageMultiplier: 0.8,
-      })
-    })
-  })
-
-  describe('Year-based scoring integration', () => {
-    it('should prioritize newer students in scoring', () => {
-      const students: Student[] = [
-        { name: 'Old Student', tpbID: '16518001', majorID: '13518001' },
-        { name: 'Recent Student', tpbID: '16523002', majorID: '13523002' },
-        { name: 'Current Student', tpbID: '16524003', majorID: '13524003' },
-      ]
-
-      const studentsWithData = students.map(getStudentWithYearData)
-
-      // Simulate base score of 10 for all students
-      const baseScore = 10
-      const scoredStudents = studentsWithData.map(student => ({
-        student,
-        finalScore: baseScore * student.ageMultiplier,
-      }))
-
-      // Sort by final score (descending)
-      scoredStudents.sort((a, b) => b.finalScore - a.finalScore)
-
-      // Verify newer students have higher scores
-      expect(scoredStudents[0]?.student.name).toBe('Current Student')
-      expect(scoredStudents[1]?.student.name).toBe('Recent Student')
-      expect(scoredStudents[2]?.student.name).toBe('Old Student')
-
-      // Verify score differences
-      expect(scoredStudents[0]?.finalScore).toBe(10.0) // 2024: 10 * 1.0
-      expect(scoredStudents[1]?.finalScore).toBe(8.0) // 2023: 10 * 0.8
-      expect(scoredStudents[2]?.finalScore).toBeCloseTo(10 * 0.8 ** 6) // 2018
     })
   })
 })

@@ -8,11 +8,9 @@ export const useCopyNotification = () => {
     try {
       await navigator.clipboard.writeText(text)
       toast.success(`${label} disalin`, { id: TOAST_ID })
-      return true
     } catch (error) {
       console.error('Failed to copy:', error)
       toast.error('Gagal menyalin', { id: TOAST_ID })
-      return false
     }
   }
 

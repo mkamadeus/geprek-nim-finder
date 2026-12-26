@@ -27,17 +27,13 @@ declare global {
   interface SearchResponseBody {
     results: SearchResult[]
     metadata: {
-      page: number
-      totalPages: number
       totalResults: number
       // matches that are only left out because of the year limit
       hiddenByLimit: number
     }
   }
 
-  interface SearchConfig extends Pick<Settings, 'yearLimit' | 'useSBMYear'> {
-    prioritizeNewerStudents?: boolean
-  }
+  type SearchConfig = Pick<Settings, 'yearLimit' | 'useSBMYear'>
 }
 
 export {}

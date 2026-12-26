@@ -39,18 +39,3 @@ export function calculateAgeMultiplier(studentYear: number): number {
   // Ensure minimum multiplier of 0.1 for very old students
   return Math.max(0.1, multiplier)
 }
-
-/**
- * Get student with calculated year and age multiplier
- * This is a helper function for search operations
- */
-export function getStudentWithYearData(student: Student): StudentWithYearData {
-  const year = getStudentYear(student)
-  const ageMultiplier = calculateAgeMultiplier(year)
-
-  return {
-    ...student,
-    year,
-    ageMultiplier,
-  }
-}

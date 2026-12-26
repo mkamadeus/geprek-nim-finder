@@ -28,8 +28,6 @@ export async function searchPage(
   return {
     results: students.slice((page - 1) * LIMIT, page * LIMIT).map(highlight),
     metadata: {
-      page,
-      totalPages: Math.ceil(students.length / LIMIT),
       totalResults: students.length,
       hiddenByLimit,
     },
