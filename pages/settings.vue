@@ -1,5 +1,13 @@
 <script setup lang="ts">
 const settings = useSettings()
+
+const yearLimits = [2016, 2017, 2018, 2019]
+const majorModes: { value: MajorMode, label: string }[] = [
+  { value: 'LONG', label: 'Panjang' },
+  { value: 'SHORT', label: 'Singkatan' },
+  { value: 'BOTH', label: 'Keduanya' },
+]
+
 // const { t, locale } = useI18n();
 
 // const locale = useLocalStorage('geprek-locale', 'id')
@@ -32,7 +40,16 @@ const settings = useSettings()
           </div>
         </div>
         <div w="full lg:40" shrink-0>
-          <Dropdown id="locale" v-model="locale" :values="['id', 'en', 'cn']" :options="['🇮🇩 ID', '🇺🇸 EN', '🇨🇳 CN']" />
+          <UiSelect v-model="locale">
+            <UiSelectTrigger id="locale" class="w-full">
+              <UiSelectValue />
+            </UiSelectTrigger>
+            <UiSelectContent>
+              <UiSelectItem value="id">🇮🇩 ID</UiSelectItem>
+              <UiSelectItem value="en">🇺🇸 EN</UiSelectItem>
+              <UiSelectItem value="cn">🇨🇳 CN</UiSelectItem>
+            </UiSelectContent>
+          </UiSelect>
         </div>
       </div> -->
       <!-- YEAR LIMIT SETTINGS -->
@@ -61,13 +78,24 @@ const settings = useSettings()
           w="full lg:40"
           shrink-0
         >
-          <Dropdown
-            id="year-limit"
-            v-model="settings.yearLimit"
-            aria-describedby="year-limit-description"
-            :values="[2016, 2017, 2018, 2019]"
-            :options="[2016, 2017, 2018, 2019]"
-          />
+          <UiSelect v-model="settings.yearLimit">
+            <UiSelectTrigger
+              id="year-limit"
+              class="w-full"
+              aria-describedby="year-limit-description"
+            >
+              <UiSelectValue />
+            </UiSelectTrigger>
+            <UiSelectContent>
+              <UiSelectItem
+                v-for="year in yearLimits"
+                :key="year"
+                :value="year"
+              >
+                {{ year }}
+              </UiSelectItem>
+            </UiSelectContent>
+          </UiSelect>
         </div>
       </div>
       <!-- MAJOR MODE SETTINGS -->
@@ -96,13 +124,24 @@ const settings = useSettings()
           w="full lg:40"
           shrink-0
         >
-          <Dropdown
-            id="major-mode"
-            v-model="settings.majorMode"
-            aria-describedby="major-mode-description"
-            :values="['LONG', 'SHORT', 'BOTH']"
-            :options="['Panjang', 'Singkatan', 'Keduanya']"
-          />
+          <UiSelect v-model="settings.majorMode">
+            <UiSelectTrigger
+              id="major-mode"
+              class="w-full"
+              aria-describedby="major-mode-description"
+            >
+              <UiSelectValue />
+            </UiSelectTrigger>
+            <UiSelectContent>
+              <UiSelectItem
+                v-for="{ value, label } in majorModes"
+                :key="value"
+                :value="value"
+              >
+                {{ label }}
+              </UiSelectItem>
+            </UiSelectContent>
+          </UiSelect>
         </div>
       </div>
       <!-- SHOW YEAR SETTINGS -->
@@ -127,7 +166,7 @@ const settings = useSettings()
             Tampilkan tahun untuk jurusan/fakultas.
           </div>
         </div>
-        <Switch
+        <UiSwitch
           id="show-year"
           v-model="settings.showYear"
           aria-describedby="show-year-description"
@@ -155,7 +194,7 @@ const settings = useSettings()
             Gunakan tahun kelulusan SBM untuk tampilan dan pencarian.
           </div>
         </div>
-        <Switch
+        <UiSwitch
           id="use-sbm-year"
           v-model="settings.useSBMYear"
           aria-describedby="use-sbm-year-description"

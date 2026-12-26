@@ -32,6 +32,8 @@
     "@vue/test-utils": "^2.6.0",
     "@vueuse/core": "^15.1.0",
     "@vueuse/nuxt": "^15.1.0",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
     "eslint": "^10.17.0",
     "fuse.js": "^7.5.0",
     "gsap": "^3.15.1",
@@ -45,6 +47,7 @@
     "unocss": "^66.15.0",
     "vitest": "^5.1.2",
     "vue": "^3.5.48",
+    "vue-sonner": "^2.1.0",
     "vue-tsc": "^3.4.4"
   },
   "simple-git-hooks": {

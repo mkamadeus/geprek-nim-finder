@@ -75,22 +75,14 @@ function onLeave(el: Element, done: GSAPCallback) {
       justify-center
     >
       <!-- aria-disabled, because disabled would drop keyboard focus on every load -->
-      <button
+      <UiButton
         type="button"
-        bg="teal-700 hover:teal-800 dark:gray-700/70 dark:hover:gray-700"
-        p="x-4 y-2"
-        min-w-28
-        :class="{ 'cursor-wait opacity-60': search.isLoading }"
-        select-none
-        rounded
-        text-center
-        text-sm
-        text-white
+        class="min-w-28 aria-disabled:cursor-wait aria-disabled:opacity-60"
         :aria-disabled="search.isLoading"
         @click="loadMore"
       >
         {{ search.isLoading ? 'Memuat...' : 'Geprek lagi!' }}
-      </button>
+      </UiButton>
     </div>
   </div>
 </template>

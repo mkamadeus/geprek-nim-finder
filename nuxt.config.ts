@@ -4,10 +4,11 @@ export default defineNuxtConfig({
     'pinia-plugin-persistedstate/nuxt',
     '@vueuse/nuxt',
     '@unocss/nuxt',
-    'reka-ui/nuxt',
     '@nuxt/test-utils/module',
     '@nuxtjs/color-mode',
   ],
+  // Only .vue files: the index.ts barrels in components/ui would register duplicate names
+  components: [{ path: '~/components', extensions: ['vue'] }],
   devtools: {
     enabled: true,
   },

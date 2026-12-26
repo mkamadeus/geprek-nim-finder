@@ -1,4 +1,15 @@
 <script setup lang="ts">
+import {
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogOverlay,
+  DialogPortal,
+  DialogRoot,
+  DialogTitle,
+  DialogTrigger,
+} from 'reka-ui'
+
 const search = useSearch()
 
 const isOpen = ref(false)
@@ -12,8 +23,7 @@ const facultyOptions = computed(() => Object.values(faculties.value ?? {}))
 const majors = await useMajors(faculty)
 const majorOptions = computed(() => Object.values(majors.value ?? {}))
 
-const years = ['2017', '2018', '2019', '2020', '2021', '2022', '2023']
-const yearValues = ['17', '18', '19', '20', '21', '22', '23']
+const years = ['17', '18', '19', '20', '21', '22', '23']
 
 // the major is optional: without one, the chip covers the whole faculty
 const chip = computed(() => {
@@ -76,7 +86,7 @@ function onSubmit() {
         p="5"
         font="body"
         fixed
-        z-100
+        z-50
         w="90%"
         overflow-y-auto
         rounded
@@ -99,74 +109,94 @@ function onSubmit() {
           space-y-4
           @submit.prevent="onSubmit"
         >
-          <label
-            block
-            space-y-1
-          >
-            <span
+          <div space-y-1>
+            <label
+              for="filter-faculty"
               block
               text="sm gray-700 dark:gray-300"
-            >Fakultas</span>
-            <Dropdown
-              v-model="faculty"
-              placeholder="Pilih fakultas..."
-              :options="facultyOptions.map(({ name }) => name)"
-              :values="facultyOptions.map(({ id }) => id)"
-            />
-          </label>
-          <label
+            >Fakultas</label>
+            <UiSelect v-model="faculty">
+              <UiSelectTrigger
+                id="filter-faculty"
+                class="w-full"
+              >
+                <UiSelectValue placeholder="Pilih fakultas..." />
+              </UiSelectTrigger>
+              <UiSelectContent class="max-h-[min(20rem,var(--reka-select-content-available-height))]">
+                <UiSelectItem
+                  v-for="{ id, name } in facultyOptions"
+                  :key="id"
+                  :value="id"
+                >
+                  {{ name }}
+                </UiSelectItem>
+              </UiSelectContent>
+            </UiSelect>
+          </div>
+          <div
             v-if="faculty"
-            block
             space-y-1
           >
-            <span
+            <label
+              for="filter-major"
               block
               text="sm gray-700 dark:gray-300"
-            >Jurusan (opsional)</span>
-            <Dropdown
+            >Jurusan (opsional)</label>
+            <UiSelect
               :key="faculty"
               v-model="major"
-              placeholder="Pilih jurusan..."
-              :options="majorOptions.map(({ name }) => name)"
-              :values="majorOptions.map(({ id }) => id)"
-            />
-          </label>
-          <label
-            block
-            space-y-1
-          >
-            <span
+            >
+              <UiSelectTrigger
+                id="filter-major"
+                class="w-full"
+              >
+                <UiSelectValue placeholder="Pilih jurusan..." />
+              </UiSelectTrigger>
+              <UiSelectContent class="max-h-[min(20rem,var(--reka-select-content-available-height))]">
+                <UiSelectItem
+                  v-for="{ id, name } in majorOptions"
+                  :key="id"
+                  :value="id"
+                >
+                  {{ name }}
+                </UiSelectItem>
+              </UiSelectContent>
+            </UiSelect>
+          </div>
+          <div space-y-1>
+            <label
+              for="filter-year"
               block
               text="sm gray-700 dark:gray-300"
-            >Tahun</span>
-            <Dropdown
-              v-model="year"
-              placeholder="Pilih angkatan..."
-              :options="years"
-              :values="yearValues"
-            />
-          </label>
+            >Tahun</label>
+            <UiSelect v-model="year">
+              <UiSelectTrigger
+                id="filter-year"
+                class="w-full"
+              >
+                <UiSelectValue placeholder="Pilih angkatan..." />
+              </UiSelectTrigger>
+              <UiSelectContent class="max-h-[min(20rem,var(--reka-select-content-available-height))]">
+                <UiSelectItem
+                  v-for="value in years"
+                  :key="value"
+                  :value="value"
+                >
+                  20{{ value }}
+                </UiSelectItem>
+              </UiSelectContent>
+            </UiSelect>
+          </div>
           <div
             flex="~"
             justify-end
           >
-            <button
+            <UiButton
               type="submit"
               :disabled="!chip"
-              bg="teal-500 enabled:hover:teal-600"
-              text="white"
-              outline="none focus-visible:2 focus-visible:offset-2 focus-visible:teal-500"
-              disabled:cursor-not-allowed
-              disabled:opacity-50
-              h-10
-              inline-flex
-              items-center
-              justify-center
-              rounded-full
-              p="x-5"
             >
               Tambahkan
-            </button>
+            </UiButton>
           </div>
         </form>
         <DialogClose
